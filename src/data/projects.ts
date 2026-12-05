@@ -14,7 +14,7 @@ export const projects: readonly Project[] = [
     lede: "카드 결제 잔돈과 포인트로 소수점 주식에 투자하는 모바일 중심 웹앱입니다. 프론트엔드 전체와 User / Security 백엔드, 거래 인증을 맡았습니다.",
     tone: "light",
     slotLayout: "phone",
-    tags: ["Next.js", "TypeScript", "Spring Boot"],
+    tags: ["TypeScript", "Next.js", "Java", "Spring Boot", "Redis"],
     github: "https://github.com/PocketStock-PDA",
     highlight: "최종 프로젝트 최우수상",
     slots: [1, 2, 3].map((n) => ({
@@ -87,7 +87,7 @@ export const projects: readonly Project[] = [
     lede: "Tmax TP 로그의 에러와 위험도를 판별하고 15분 단위 이상 패턴을 확인하는 사내 AI Agent입니다. 기획부터 설계, 개발, 최종 발표까지 단독 수행했습니다.",
     tone: "grey",
     slotLayout: "single",
-    tags: ["Java", "Spring Boot", "Dify"],
+    tags: ["Java", "Spring Boot", "Thymeleaf", "Dify"],
     github: "https://github.com/wooji-dev/AIOps",
     highlight: "기획부터 발표까지 단독 수행",
     slots: [
@@ -166,7 +166,7 @@ export const projects: readonly Project[] = [
     lede: "청소년과 초보 투자자가 모의투자, 매매일지, 멘토 피드백으로 투자 판단을 연습하는 플랫폼입니다. 화면과 백엔드를 개발하고 인증, 동시성, 시세 처리 구조를 설계했습니다.",
     tone: "grey",
     slotLayout: "pair",
-    tags: ["React", "Redis", "PostgreSQL"],
+    tags: ["Java", "Spring Boot", "React", "PostgreSQL", "Redis"],
     github: "https://github.com/Agile-Driven-High-quality-Developers",
     highlight: "동시 주문 정합성 / 실시간 시세",
     slots: [
@@ -251,7 +251,7 @@ export const projects: readonly Project[] = [
     lede: "Figma 디자인을 AI 에이전트가 조회하고 HTML, CSS, JavaScript로 변환할 수 있도록 MCP 서버를 개발했습니다. 기존 오픈소스를 바탕으로 퍼블리싱 실무에 필요한 기능을 확장했습니다.",
     tone: "light",
     slotLayout: "single",
-    tags: ["TypeScript", "MCP SDK", "Figma API"],
+    tags: ["TypeScript", "Node.js", "MCP SDK", "Figma REST API"],
     github: "https://github.com/wooji-dev/figmaMCP_server",
     highlight: "MCP 도구 7개 설계 및 구현",
     slots: [
@@ -314,7 +314,7 @@ export const projects: readonly Project[] = [
     lede: "쇼핑몰 방문자를 URL과 UTM 유입 정보로 구분하고 원본과 대안 페이지의 행동을 비교하는 A/B 테스트 플랫폼입니다. 프론트엔드와 테스트 배정, 리다이렉트 로직을 맡았습니다.",
     tone: "light",
     slotLayout: "single",
-    tags: ["JavaScript", "A/B Testing", "Analytics"],
+    tags: ["JavaScript", "Fetch API", "Cookie", "sessionStorage"],
     highlight: "전환율 2.7% → 3.9%",
     slots: [],
     meta: [
@@ -362,7 +362,7 @@ export const projects: readonly Project[] = [
     lede: "백준 풀이 코드를 자동으로 수집하고 solved.ac 학습 이력으로 취약 유형과 맞춤 문제를 안내하는 알고리즘 협업 플랫폼입니다.",
     tone: "grey",
     slotLayout: "single",
-    tags: ["Next.js", "Claude API", "AWS"],
+    tags: ["TypeScript", "Next.js", "PostgreSQL", "Claude API", "AWS"],
     github: "https://github.com/SOLv4/solvPS",
     highlight: "Chrome 확장 프로그램 / AI 학습 분석",
     slots: [

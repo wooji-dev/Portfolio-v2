@@ -1,0 +1,110 @@
+{
+  "pocket-refresh": {
+    "label": "주문 접수 후 갱신할 데이터",
+    "path": "src/lib/utils/invalidateTradingData.ts",
+    "href": "https://github.com/PocketStock-PDA/frontend/blob/5f08cf6afc622b98a8d1164469d233afd2549ff6/src/lib/utils/invalidateTradingData.ts#L8",
+    "code": "export function invalidateTradingData(queryClient: QueryClient): void {\n  void queryClient.invalidateQueries({ queryKey: queryKeys.trading.all });\n  void queryClient.invalidateQueries({ queryKey: queryKeys.cma.home });\n  void queryClient.refetchQueries({ queryKey: queryKeys.trading.pendingOrders, type: \"all\" });\n}"
+  },
+  "pocket-fill": {
+    "label": "체결 알림 수신 후 주문 재조회",
+    "path": "src/app/(main)/trading/detail/page.tsx",
+    "href": "https://github.com/PocketStock-PDA/frontend/blob/5f08cf6afc622b98a8d1164469d233afd2549ff6/src/app/(main)/trading/detail/page.tsx#L234",
+    "code": "\n  const handleOrderNotification = useCallback(\n    async (notification: OrderNotification) => {\n      const isPending = pendingRef.current.some((p) => p.orderId === notification.orderId);\n      if (!isPending) return;\n      const res = await ordersRefetch();\n      await resolvePendingFromOrders.current(res.data ?? []);\n    },\n    [ordersRefetch],\n  );"
+  },
+  "pocket-retry": {
+    "label": "조회와 거래 요청의 재시도 설정",
+    "path": "src/app/providers.tsx",
+    "href": "https://github.com/PocketStock-PDA/frontend/blob/5f08cf6afc622b98a8d1164469d233afd2549ff6/src/app/providers.tsx#L10",
+    "code": "  return new QueryClient({\n    defaultOptions: {\n      queries: {\n        refetchOnWindowFocus: true,\n        retry: 1,\n        staleTime: 5 * 60 * 1000,\n        gcTime: 10 * 60 * 1000,\n      },\n      mutations: {\n        retry: false,\n      },\n    },"
+  },
+  "pocket-money": {
+    "label": "소수점 계산과 표시 규칙",
+    "path": "src/lib/utils/currency.ts",
+    "href": "https://github.com/PocketStock-PDA/frontend/blob/5f08cf6afc622b98a8d1164469d233afd2549ff6/src/lib/utils/currency.ts#L1",
+    "code": "import Decimal from \"decimal.js\";\nimport { toDecimal } from \"@/lib/utils/decimal\";\n\nDecimal.set({ precision: 20, rounding: Decimal.ROUND_DOWN });\n\nexport const formatKRW = (amount: number | string | null | undefined): string =>\n  toDecimal(amount).toFixed(0).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\") + \"원\";\n\nexport const formatUSD = (amount: number | string | null | undefined): string =>\n  \"$\" + toDecimal(amount).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");\n"
+  },
+  "pocket-auth": {
+    "label": "거래 인증의 ONCE와 KEEP 분기",
+    "path": "user/src/main/java/com/pocketstock/user/security/TxnAuthGuard.java",
+    "href": "https://github.com/PocketStock-PDA/backend/blob/91c2449a31e72c55bcaddd9f19d45e1a4f80824c/user/src/main/java/com/pocketstock/user/security/TxnAuthGuard.java#L37",
+    "code": "            String value = redis.opsForValue().get(key);\n            if (value == null) {\n                authorized = false;\n            } else if (TxnAuth.VALUE_ONCE.equals(value)) {\n                authorized = redis.opsForValue().getAndDelete(key) != null;\n            } else {\n                authorized = true;\n            }"
+  },
+  "sol-order": {
+    "label": "잔고 확인과 대기 주문 저장",
+    "path": "src/main/java/org/solmate/domain/trade/service/TradeService.java",
+    "href": "https://github.com/Agile-Driven-High-quality-Developers/SOLMATE_BE/blob/2b56ea96db3c024864e40139d2f48924d17c7b44/src/main/java/org/solmate/domain/trade/service/TradeService.java#L84",
+    "code": "        BigDecimal totalCost = price.multiply(request.quantity());\n        if (account.getCash().compareTo(totalCost) < 0) {\n            throw new GeneralException(ErrorStatus.INSUFFICIENT_CASH);\n        }\n\n        account.subtractCash(totalCost);\n\n        TradeHistory tradeHistory = TradeHistory.builder()\n            .user(user)\n            .stock(stock)\n            .price(price)\n            .quantity(request.quantity())\n            .tradeType(TradeType.BUY)\n            .tradeStatus(TradeStatus.PENDING)\n            .orderType(request.orderType())\n            .build();\n        tradeHistoryRepository.saveAndFlush(tradeHistory);"
+  },
+  "sol-candle": {
+    "label": "30분봉을 묶어 60분봉 계산",
+    "path": "src/main/java/org/solmate/domain/stock/service/CandleService.java",
+    "href": "https://github.com/Agile-Driven-High-quality-Developers/SOLMATE_BE/blob/2b56ea96db3c024864e40139d2f48924d17c7b44/src/main/java/org/solmate/domain/stock/service/CandleService.java#L237",
+    "code": "        LocalDateTime from = to.minusDays(days - 1).toLocalDate().atStartOfDay();\n        List<ThirtyMinuteCandle> candles = thirtyMinuteCandleRepository\n                .findByStockCodeAndCandleTimeBetweenOrderByCandleTimeAsc(stockCode, from, to);\n        TreeMap<LocalDateTime, List<ThirtyMinuteCandle>> buckets = new TreeMap<>();\n        for (ThirtyMinuteCandle c : candles) {\n            buckets.computeIfAbsent(toBucketStart(c.getCandleTime(), 60), k -> new ArrayList<>()).add(c);\n        }\n        List<CandleResponse> result = new ArrayList<>();\n        for (Map.Entry<LocalDateTime, List<ThirtyMinuteCandle>> entry : buckets.entrySet()) {\n            result.add(aggregateThirtyMinuteCandles(entry.getValue(), entry.getKey()));\n        }\n        return result;\n    }"
+  },
+  "sol-worker": {
+    "label": "마지막 수신 탭일 때 구독 해제",
+    "path": "src/lib/stompSharedWorker.ts",
+    "href": "https://github.com/Agile-Driven-High-quality-Developers/SOLMATE_FE/blob/cca39688be2f902b5f7d2abc7de47860df548fa0/src/lib/stompSharedWorker.ts#L134",
+    "code": "      case \"UNSUBSCRIBE\": {\n        const dest = data.destination;\n        const subInfo = topicSubscriptions.get(dest);\n        if (subInfo) {\n          subInfo.subscriberPorts.delete(port);\n\n          if (subInfo.subscriberPorts.size === 0) {\n            if (subInfo.stompSub) {\n              subInfo.stompSub.unsubscribe();\n            }\n            topicSubscriptions.delete(dest);\n          }\n        }\n        break;\n      }"
+  },
+  "ai-ingest": {
+    "label": "사전 조회와 비동기 분석 분리",
+    "path": "src/main/java/com/shinhansec_intern/aiops/ingest/IngestService.java",
+    "href": "https://github.com/wooji-dev/AIOps/blob/291120be64fe2f99a93d17f437cb6767e54bfeb1/src/main/java/com/shinhansec_intern/aiops/ingest/IngestService.java#L67",
+    "code": "    public Map<String, Object> ingestOne(String logJson) {\n        Optional<Map<String, Object>> hit = classifier.classifyDict(logJson);   // Dify 호출 없음\n        if (hit.isPresent()) {\n            Map<String, Object> result = hit.get();\n            riskContext.adjust(result);                           // 맥락 기반 동적 risk 보정(WARN도 승격)\n            results.save(result);                                 // HIT 이력 저장\n            alerts.dispatchEvent(result);                         // 보정 후 경보 대상이면 발송\n            return result;\n        }\n        submitMiss(logJson);                                      // MISS는 백그라운드로\n        return classifier.acceptedStub(logJson);                 // 즉시 접수 응답\n    }"
+  },
+  "ai-async": {
+    "label": "분석 중 코드 관리와 큐 포화 처리",
+    "path": "src/main/java/com/shinhansec_intern/aiops/ingest/IngestService.java",
+    "href": "https://github.com/wooji-dev/AIOps/blob/291120be64fe2f99a93d17f437cb6767e54bfeb1/src/main/java/com/shinhansec_intern/aiops/ingest/IngestService.java#L81",
+    "code": "    private void submitMiss(String logJson) {\n        String errNum = classifier.errNumOf(logJson);\n        boolean tracked = errNum != null && !errNum.isBlank();\n        if (tracked && !inFlight.add(errNum)) return;             // 이미 처리 중 → 중복 호출 방지\n        try {\n            missExecutor.execute(() -> {\n                try { processMiss(logJson); }\n                finally { if (tracked) inFlight.remove(errNum); }\n            });\n        } catch (RejectedExecutionException e) {\n            if (tracked) inFlight.remove(errNum);\n            log.warn(\"MISS 백그라운드 큐 포화 - 드롭 errNum={}\", errNum);\n        }\n    }"
+  },
+  "ai-mapper": {
+    "label": "주입된 ObjectMapper의 사본 사용",
+    "path": "src/main/java/com/shinhansec_intern/aiops/dify/DifyPatternClient.java",
+    "href": "https://github.com/wooji-dev/AIOps/blob/291120be64fe2f99a93d17f437cb6767e54bfeb1/src/main/java/com/shinhansec_intern/aiops/dify/DifyPatternClient.java#L35",
+    "code": "\n    public DifyPatternClient(DifyClient dify,\n                             ObjectMapper om,\n                             @Value(\"${aiops.dify.pattern.api-key:}\") String apiKey,\n                             @Value(\"${aiops.dify.pattern.read-timeout-ms:180000}\") int readTimeoutMs) {\n        this.dify = dify;\n        this.om = om.copy().setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);\n        this.apiKey = apiKey;\n        this.readTimeoutMs = readTimeoutMs;\n    }"
+  },
+  "ai-scenario": {
+    "label": "과거 시각의 시나리오 데이터를 직접 저장",
+    "path": "src/main/java/com/shinhansec_intern/aiops/scenario/ScenarioInjector.java",
+    "href": "https://github.com/wooji-dev/AIOps/blob/291120be64fe2f99a93d17f437cb6767e54bfeb1/src/main/java/com/shinhansec_intern/aiops/scenario/ScenarioInjector.java#L65",
+    "code": "     */\n    public int inject(String name) {\n        BiConsumer<Instant, List<AnalysisResult>> s = scenarios.get(name);\n        if (s == null) {\n            throw new IllegalArgumentException(\"없는 시나리오: \" + name + \" (가능: \" + scenarios.keySet() + \")\");\n        }\n        List<AnalysisResult> batch = new ArrayList<>();\n        s.accept(Instant.now(), batch);\n        repo.saveAll(batch);"
+  },
+  "figma-node": {
+    "label": "문구와 원본 노드 ID 추출",
+    "path": "server.ts",
+    "href": "https://github.com/wooji-dev/figmaMCP_server/blob/4b8d1046352c18dd102c46ade0db8db4d25777f2/server.ts#L797",
+    "code": "  function traverseNode(currentNode: any) {\n    if (currentNode.type === \"TEXT\" && currentNode.characters) {\n      textNodes.push({\n        id: currentNode.id,\n        name: currentNode.name || \"Unnamed Text\",\n        text: currentNode.characters.trim(),\n      });\n    }\n\n    if (currentNode.children) {\n      currentNode.children.forEach((child: any) => traverseNode(child));\n    }\n  }"
+  },
+  "figma-log": {
+    "label": "진단 로그의 stderr 분리",
+    "path": "server.ts",
+    "href": "https://github.com/wooji-dev/figmaMCP_server/blob/4b8d1046352c18dd102c46ade0db8db4d25777f2/server.ts#L147",
+    "code": "const logger = {\n  info: (message: string) => process.stderr.write(`[INFO] ${message}\\n`),\n  debug: (message: string) => process.stderr.write(`[DEBUG] ${message}\\n`),\n  warn: (message: string) => process.stderr.write(`[WARN] ${message}\\n`),\n  error: (message: string) => process.stderr.write(`[ERROR] ${message}\\n`),\n  log: (message: string) => process.stderr.write(`[LOG] ${message}\\n`),\n};"
+  },
+  "solv-code": {
+    "label": "채점 결과를 제한된 횟수로 확인",
+    "path": "extension/boj-team-sync/content.js",
+    "href": "https://github.com/SOLv4/solvPS/blob/c420847ecaa111c455e9dfecda208d612eed50a6/extension/boj-team-sync/content.js#L110",
+    "code": "\n  function startStatusPolling() {\n    let count = 0;\n    const timer = setInterval(async () => {\n      count += 1;\n      const done = await checkAcceptedAndUpload();\n      if (done || count >= MAX_STATUS_POLL) {\n        clearInterval(timer);\n      }\n    }, POLL_INTERVAL_MS);\n    void checkAcceptedAndUpload();"
+  },
+  "solv-stream": {
+    "label": "조회 도구의 시작과 완료 전달",
+    "path": "src/app/api/status/analyze/route.ts",
+    "href": "https://github.com/SOLv4/solvPS/blob/c420847ecaa111c455e9dfecda208d612eed50a6/src/app/api/status/analyze/route.ts#L71",
+    "code": "            for (const block of response.content) {\n              if (block.type === \"tool_use\") {\n                send({ type: \"tool_call\", tool: block.name, input: block.input });\n\n                const result = await executeTool(\n                  block.name,\n                  block.input as Record<string, string>\n                );\n\n                send({ type: \"tool_result\", tool: block.name });\n\n                toolResults.push({\n                  type: \"tool_result\",\n                  tool_use_id: block.id,\n                  content: result,\n                });\n              }\n            }"
+  },
+  "solv-deploy": {
+    "label": "설치 전후와 앱 실행 단계의 훅",
+    "path": "appspec.yml",
+    "href": "https://github.com/SOLv4/solvPS/blob/c420847ecaa111c455e9dfecda208d612eed50a6/appspec.yml#L14",
+    "code": "hooks:\n  BeforeInstall:\n    - location: scripts/backup_env.sh\n      timeout: 60\n      runas: ubuntu\n  AfterInstall:\n    - location: scripts/restore_env.sh\n      timeout: 60\n      runas: ubuntu\n  ApplicationStart:\n    - location: scripts/deploy.sh\n      timeout: 60\n      runas: ubuntu"
+  },
+  "pay-print": {
+    "label": "인쇄 페이지 연결과 팝업 차단 처리",
+    "path": "script.js",
+    "href": "https://github.com/kjung0109/paytrace-mvp/blob/ee464204fd738830979c2c0f445508c439202695/script.js#L1998",
+    "code": "        localStorage.setItem('paytracePdfData', JSON.stringify(pdfData));\n        console.log('PDF data saved to localStorage');\n\n        const printWin = window.open(\"./pdf.html\", \"_blank\");\n        if (!printWin) {\n            showToast(\"팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.\");\n            localStorage.removeItem('paytracePdfData');\n            return;\n        }\n\n        printWin.onload = function () {\n            setTimeout(() => {\n                printWin.print();\n            }, 1000);\n        };"
+  }
+}

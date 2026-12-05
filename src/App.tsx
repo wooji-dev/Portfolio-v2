@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { projects } from "./data/projects";
 import { profile } from "./data/profile";
-import { HeroPlayground } from "./components/HeroPlayground";
+import { caseStudies } from "./data/projectStories";
+import { DetailedCaseBody, ProjectDemos } from "./components/DetailedCaseBody";
 import { useHeroInteraction } from "./hooks/useHeroInteraction";
 import type { Project } from "./types";
 
@@ -12,30 +13,23 @@ const filters = [
   "AI & Automation",
   "Web & Data",
 ] as const;
+const categoryLabels: Record<string, string> = { "All work": "전체", "Finance": "금융", "AI & Automation": "AI와 자동화", "Web & Data": "웹과 데이터" };
 const stackGroups = [
   {
-    title: "Interfaces",
-    number: "01",
-    description: "사용자의 다음 행동이 자연스럽도록.",
-    skills: ["React", "Next.js", "TypeScript", "TanStack Query", "Zustand"],
+    title: "Java, Spring Boot, Redis", number: "01",
+    description: "신한투자증권 인턴으로 Java와 Spring Boot 기반의 오류 로그 분석 도구를 개발하고, 미등록 오류의 AI 분석을 비동기로 처리했습니다. 모의투자 플랫폼에서는 인증과 시세 조회 API를, 소수점 투자 플랫폼에서는 사용자 인증과 거래 전 인증을 개발했습니다. 주문 상태 처리와 DB 락은 팀원과 함께 구현했습니다.",
   },
   {
-    title: "Systems",
-    number: "02",
-    description: "거래와 데이터가 일관되게 이어지도록.",
-    skills: ["Java", "Spring Boot", "PostgreSQL", "Redis", "WebSocket"],
+    title: "JavaScript, TypeScript, React, Next.js", number: "02",
+    description: "에코마케팅에서 JavaScript로 자사몰 화면과 A/B 테스트 플랫폼을 개발하고, 사용자 행동 데이터를 수집해 화면 개선에 활용했습니다. 소수점 투자 플랫폼에서는 React와 Next.js 기반 프론트엔드를 전담했습니다. 서버 데이터와 화면 상태를 나누고, 주문 접수와 체결에 맞춰 자산과 주문 목록을 갱신했습니다.",
   },
   {
-    title: "Intelligence",
-    number: "03",
-    description: "반복 작업을 줄이고 판단을 돕도록.",
-    skills: ["MCP", "Dify", "LLM API", "Figma REST API", "GA4 / GTM"],
+    title: "MCP, Claude API, Dify", number: "03",
+    description: "디자인 정보 조회와 파일 출력을 MCP 도구로 연결했습니다. 알고리즘 학습 플랫폼에서는 풀이 이력을 AI 분석에 전달하고, 사내 로그 분석 도구에서는 운영자가 원본 로그와 분석 근거를 검토하도록 구성했습니다.",
   },
   {
-    title: "Delivery",
-    number: "04",
-    description: "작성한 코드가 실제로 동작하도록.",
-    skills: ["AWS", "Docker", "GitHub Actions", "Git", "CI / CD"],
+    title: "AWS, GitHub Actions, CodeDeploy, PM2", number: "04",
+    description: "알고리즘 학습 플랫폼의 배포 과정을 연결하고, 설정 파일 유실과 인증 실패를 수정했습니다. 설정 복원 후 앱을 다시 실행하고 실제 로그인까지 확인했습니다.",
   },
 ];
 
@@ -229,6 +223,21 @@ function CaseStudy({
         .forEach((video) => video.pause());
   }, [motion, project]);
   if (!project) return null;
+  const story = caseStudies.find((item) => item.id === project.id)!;
+  const imageSlots = project.slots.filter((slot) => !slot.video);
+  const showUsageMetadata = story.status !== "교육 팀 프로젝트" && project.id !== "mcp" && project.id !== "aiops";
+  const metadata = [
+    { label: "개발 기간", value: story.period },
+    { label: "팀 구성", value: story.team },
+    { label: "본인 역할", value: story.role },
+    { label: "사용 대상", value: story.audience },
+    { label: "수행 환경", value: story.status },
+    { label: "주요 기술", value: story.tags.join(", ") },
+    ...(showUsageMetadata ? [
+      { label: "운영 기간과 상태", value: story.operation },
+      { label: "이용 규모", value: story.users },
+    ] : []),
+  ];
   return (
     <dialog
       ref={dialog}
@@ -242,7 +251,7 @@ function CaseStudy({
     >
       <div className="case-shell">
         <div className="case-toolbar">
-          <span className="eyebrow">PROJECT NOTES / {project.year}</span>
+          <span className="eyebrow">프로젝트 상세 / {project.year}</span>
           <button
             type="button"
             className="close-button"
@@ -250,107 +259,52 @@ function CaseStudy({
             autoFocus
             aria-label="프로젝트 상세 닫기"
           >
-            <span>Close</span>
+            <span>닫기</span>
             <span aria-hidden="true">×</span>
           </button>
         </div>
         <header className="case-header">
-          <span className="eyebrow">{project.category}</span>
+          <span className="eyebrow">{categoryLabels[project.category ?? ""]}</span>
           <h2 id="case-title">{project.eyebrow}</h2>
-          <p>{project.lede}</p>
-          <span className="case-highlight">{project.highlight}</span>
+          <p>{story.summary}</p>
+          <span className="case-highlight">{story.result}</span>
         </header>
         <dl className="case-meta">
-          {project.meta.map((row) => (
+          {metadata.map((row) => (
             <div key={row.label}>
               <dt>{row.label}</dt>
               <dd>{row.value}</dd>
             </div>
           ))}
         </dl>
-        {project.slots.length > 0 && (
+        {imageSlots.length > 0 && (
           <div
             className={`case-gallery gallery-${project.slotLayout} gallery-${project.id}`}
           >
-            {project.slots.map((slot) => (
+            {imageSlots.map((slot) => (
               <figure
                 key={slot.title}
                 className={`${slot.kind === "phone" ? "media-phone" : ""} ${slot.span === "full" ? "gallery-full" : ""}`}
               >
-                {slot.video ? (
-                  <video
-                    controls
-                    playsInline
-                    preload="none"
-                    poster={slot.poster ? asset(slot.poster) : undefined}
+                {slot.src && (
+                  <img
+                    src={asset(slot.src)}
+                    alt={slot.alt || slot.title}
                     width={slot.size?.w}
                     height={slot.size?.h}
-                    aria-label={slot.alt || slot.title}
-                  >
-                    {slot.video.webm && (
-                      <source src={asset(slot.video.webm)} type="video/webm" />
-                    )}
-                    <source src={asset(slot.video.mp4)} type="video/mp4" />
-                    영상을 지원하는 브라우저에서 확인해 주세요.
-                  </video>
-                ) : (
-                  slot.src && (
-                    <img
-                      src={asset(slot.src)}
-                      alt={slot.alt || slot.title}
-                      width={slot.size?.w}
-                      height={slot.size?.h}
-                      loading="lazy"
-                    />
-                  )
+                    loading="lazy"
+                  />
                 )}
                 <figcaption>{slot.title}</figcaption>
               </figure>
             ))}
           </div>
         )}
-        <div className="case-body">
-          {project.blocks.map((block, index) => (
-            <section key={block.heading}>
-              <div className="case-section-label">
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <h3>{block.heading}</h3>
-              </div>
-              <div>
-                {block.paragraphs.map((paragraph, i) => (
-                  <p key={i}>
-                    {typeof paragraph === "string" ? (
-                      paragraph
-                    ) : (
-                      <>
-                        <strong>{paragraph.lead}</strong> {paragraph.text}
-                      </>
-                    )}
-                  </p>
-                ))}
-                {block.bullets && (
-                  <ul>
-                    {block.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </section>
-          ))}
-        </div>
+        <ProjectDemos key={project.id} project={story} />
+        <DetailedCaseBody project={story} />
         <div className="case-bottom">
-          <p>{project.insight}</p>
-          {project.github && (
-            <a
-              href={project.github}
-              className="pill-button dark-button"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub에서 보기 <Arrow diagonal />
-            </a>
-          )}
+          <h3>배운 점</h3>
+          <p>{story.learning}</p>
         </div>
       </div>
     </dialog>
@@ -364,10 +318,8 @@ export default function App() {
   const [motion, setMotion] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [copied, setCopied] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
   const { heroRef } = useHeroInteraction(motion);
-  const copyTimeout = useRef<ReturnType<typeof setTimeout>>();
   const activeProject = projects.find((project) => project.id === activeId);
   const visibleProjects = projects.filter(
     (project) =>
@@ -382,7 +334,6 @@ export default function App() {
     media.addEventListener("change", change);
     return () => {
       media.removeEventListener("change", change);
-      clearTimeout(copyTimeout.current);
     };
   }, []);
   useEffect(() => {
@@ -455,21 +406,11 @@ export default function App() {
     if (projects.some((project) => `#${project.id}` === window.location.hash))
       window.history.replaceState(null, "", "#work");
   }
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      clearTimeout(copyTimeout.current);
-      copyTimeout.current = setTimeout(() => setCopied(false), 6000);
-    } catch {
-      window.location.href = `mailto:${profile.email}`;
-    }
-  }
   const navLinks = [
-    ["work", "Work"],
-    ["about", "About"],
-    ["experience", "Journey"],
-    ["contact", "Contact"],
+    ["work", "프로젝트"],
+    ["about", "소개"],
+    ["experience", "경력"],
+    ["contact", "연락처"],
   ];
   return (
     <>
@@ -491,14 +432,6 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <a
-          className="header-github"
-          href={profile.github}
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub <Arrow diagonal />
-        </a>
         <button
           type="button"
           className="menu-toggle"
@@ -507,7 +440,7 @@ export default function App() {
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "메뉴 닫기" : "메뉴 열기"}
         >
-          {menuOpen ? "Close −" : "Menu +"}
+          {menuOpen ? "닫기 −" : "메뉴 +"}
         </button>
       </header>
       {menuOpen && (
@@ -531,22 +464,16 @@ export default function App() {
         <section className="hero" id="top" ref={heroRef}>
           <div className="hero-topline">
             <span>
-              JUNGIN WOO <span className="muted">/</span> FULL-STACK DEVELOPER
+              우정인 <span className="muted">/</span> 풀스택 개발자
             </span>
-            <span>SEOUL, KR · 2026</span>
+            <span>서울 / 2026</span>
           </div>
           <div className="hero-main">
-            <h1>
-              <span className="hero-line">
-                <span>Built with care.</span>
-              </span>
-              <span className="hero-line">
-                <span>
-                  Made to <em>work.</em>
-                </span>
-              </span>
+            <h1 className="hero-title-korean">
+              <span className="hero-line"><span>사용자의 행동을 살피고,</span></span>
+              <span className="hero-line hero-line-accent"><span>화면부터 서버까지</span></span>
+              <span className="hero-line"><span>개발합니다.</span></span>
             </h1>
-            <HeroPlayground motion={motion} />
           </div>
           <div className="hero-intro">
             <p>
@@ -556,16 +483,12 @@ export default function App() {
               입니다.
             </p>
             <div className="hero-actions">
-              <a href="#work" className="pill-button primary-button">
-                프로젝트 살펴보기 <Arrow />
-              </a>
-              <a href="#about" className="text-link">
-                소개 보기
-              </a>
+              <a href="#work" className="pill-button primary-button">프로젝트 살펴보기</a>
+              <a href={profile.github} className="pill-button primary-button" target="_blank" rel="noreferrer">GitHub 보기</a>
             </div>
           </div>
           <div className="hero-bottom">
-            <span>INTERFACES / SYSTEMS / AI & AUTOMATION</span>
+            <span>화면 개발 / 서버 개발 / AI와 자동화</span>
             <button
               type="button"
               className="motion-toggle"
@@ -573,23 +496,121 @@ export default function App() {
               aria-pressed={motion}
               aria-label={motion ? "모션 끄기" : "모션 켜기"}
             >
-              <span className="motion-indicator" aria-hidden="true" /> Motion{" "}
-              {motion ? "on" : "off"}
+              <span className="motion-indicator" aria-hidden="true" /> 모션{" "}
+              {motion ? "켜짐" : "꺼짐"}
             </button>
+          </div>
+        </section>
+        <section className="journey-section section-pad" id="experience">
+          <div className="section-heading" data-reveal>
+            <div>
+              <span className="eyebrow">01 / 걸어온 길</span>
+              <h2>
+                경력과 교육
+              </h2>
+            </div>
+            <p>
+              사용자를 이해하는 일에서
+              <br />
+              서비스의 구조를 설계하는 일까지.
+            </p>
+          </div>
+          <div className="journey-content">
+            <div className="journey-list">
+              {[
+                {
+                  date: "2026.07 ~ 2026.09",
+                  company: "신한투자증권",
+                  role: "ICT기획운영부 인턴",
+                  description:
+                    "금융 IT 운영 환경에서 로그 분석 AI Agent 기획, 설계, 개발 및 최종 발표.",
+                  tag: "경력",
+                },
+                {
+                  date: "2025.12 ~ 2026.07",
+                  company: "프로디지털아카데미 7기",
+                  role: "신한투자증권 / 970시간 수료",
+                  description:
+                    "금융 플랫폼과 클라우드, 풀스택 개발 학습. 우수 수료생 선정. Pocket Stock 최종 프로젝트 최우수상.",
+                  tag: "교육",
+                },
+                {
+                  date: "2024.05 ~ 2025.12",
+                  company: "에코마케팅",
+                  role: "마케팅테크팀 프론트엔드 개발",
+                  description:
+                    "자사몰 개발, 데이터 트래킹, A/B 테스트 플랫폼과 Figma MCP 자동화 도구 개발.",
+                  tag: "경력",
+                },
+                {
+                  date: "2023.10 ~ 2024.03",
+                  company: "그린컴퓨터아카데미",
+                  role: "UI/UX 반응형 웹디자인 및 웹퍼블리셔 / 760시간 수료",
+                  description:
+                    "웹 표준과 반응형 UI, JavaScript 및 프론트엔드 프로젝트 학습.",
+                  tag: "교육",
+                },
+                {
+                  date: "2021.03 ~ 2023.06",
+                  company: "대한민국 육군",
+                  role: "공보정훈 / 홍보문화장교, 중위 만기전역",
+                  description:
+                    "장병 교육과 군 행사 기획 및 운영, 홍보 업무 담당. 군 인트라넷 UI 개선 공모전 참여.",
+                  tag: "경력",
+                },
+                {
+                  date: "2017.03 ~ 2021.02",
+                  company: "경희대학교",
+                  role: "글로벌커뮤니케이션학부 학사",
+                  description: "GPA 4.02 / 4.5",
+                  tag: "교육",
+                },
+              ].map((item) => (
+                <article key={item.company} className="journey-row" data-reveal>
+                  <div className="journey-date">
+                    {item.date}
+                    <span>{item.tag}</span>
+                  </div>
+                  <div>
+                    <h3>{item.company}</h3>
+                    <p className="journey-role">{item.role}</p>
+                    <p>{item.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="credentials" data-reveal>
+              <span className="eyebrow">보유 자격</span>
+              <div>
+                <span>
+                  SQLD <small>2026.12.04</small>
+                </span>
+                <span>
+                  정보처리기사 <small>2026.09.11</small>
+                </span>
+                <span>
+                  AWS Solutions Architect Associate <small>2026.02.12</small>
+                </span>
+                <span>
+                  웹디자인기능사 <small>2024.04.09</small>
+                </span>
+                <span>
+                  OPIc IH <small>2025.03.12</small>
+                </span>
+              </div>
+            </div>
           </div>
         </section>
         <section className="work-section section-pad" id="work">
           <div className="section-heading" data-reveal>
             <div>
-              <span className="eyebrow">01 / SELECTED WORK</span>
+              <span className="eyebrow">02 / 개발 경험</span>
               <h2>
-                Selected <em>work.</em>
+                프로젝트
               </h2>
             </div>
             <p>
-              직접 만들고, 연결하고, 개선한 것들.
-              <br />
-              프로젝트에서 맡은 역할과 구현 과정을 소개합니다.
+              프로젝트별로 맡은 역할과 문제를 해결한 과정을 정리했습니다.
             </p>
           </div>
           <div className="work-controls">
@@ -605,7 +626,7 @@ export default function App() {
                   onClick={() => setFilter(item)}
                   aria-pressed={filter === item}
                 >
-                  {item}
+                  {categoryLabels[item]}
                   {item === "All work" && <sup>07</sup>}
                 </button>
               ))}
@@ -615,7 +636,7 @@ export default function App() {
                 2,
                 "0",
               )}{" "}
-              PROJECTS
+              개 프로젝트
             </span>
           </div>
           <div className="project-grid">
@@ -635,7 +656,7 @@ export default function App() {
                     <span
                       className={`card-category ${project.id === "solvps" ? "is-light" : ""}`}
                     >
-                      {project.category}
+                      {categoryLabels[project.category ?? ""]}
                     </span>
                   </div>
                   <div className="project-title-row">
@@ -647,7 +668,7 @@ export default function App() {
                     </h3>
                     <span>{project.year}</span>
                   </div>
-                  <p className="project-desc">{project.shortDescription}</p>
+                  <p className="project-desc">{caseStudies.find((item) => item.id === project.id)?.summary ?? project.shortDescription}</p>
                   <div className="project-tags">
                     {project.tags?.map((tag) => (
                       <span key={tag}>{tag}</span>
@@ -663,7 +684,7 @@ export default function App() {
               className="archive-project"
               onClick={() => openProject(projects[6])}
             >
-              <span className="eyebrow">07 / MORE EXPLORATIONS</span>
+              <span className="eyebrow">07 / 추가 프로젝트</span>
               <strong>PayTrace</strong>
               <span>생활 지출 기반 신용 보조지표 MVP</span>
               <Arrow diagonal />
@@ -673,11 +694,9 @@ export default function App() {
         <section className="about-section section-pad" id="about">
           <div className="about-intro" data-reveal>
             <div>
-              <span className="eyebrow">02 / ABOUT ME</span>
+              <span className="eyebrow">03 / 나의 소개</span>
               <h2 className="about-title">
-                A little
-                <br />
-                <em>about me.</em>
+                소개
               </h2>
               <span className="about-name">
                 우정인 <span>JUNGIN WOO</span>
@@ -685,7 +704,7 @@ export default function App() {
             </div>
             <div>
               <h3 className="about-statement">
-                화면 너머의 흐름까지 살핍니다.
+                프론트엔드 개발과 서버 구현 경험
               </h3>
               <p>
                 커머스 프론트엔드 개발로 시작해 금융 플랫폼의 거래 처리와 AI
@@ -697,171 +716,35 @@ export default function App() {
                 바탕으로 화면을 개선했습니다. 이후 모의투자, 소수점 투자, 로그
                 분석 프로젝트에서 실시간 데이터와 거래 인증을 다뤘습니다.
               </p>
-              <a
-                href={profile.github}
-                className="text-link"
-                target="_blank"
-                rel="noreferrer"
-              >
-                코드와 기록 살펴보기 <Arrow diagonal />
-              </a>
             </div>
           </div>
           <div className="stack-heading">
-            <span className="eyebrow">MY TOOLKIT</span>
+            <span className="eyebrow">보유 기술</span>
             <span>문제에 맞는 기술을 선택합니다.</span>
           </div>
-          <div className="stack-grid">
+          <div className="stack-grid stack-evidence">
             {stackGroups.map((group) => (
               <article className="stack-card" key={group.title} data-reveal>
                 <span className="stack-number">{group.number} /</span>
                 <h3>{group.title}</h3>
                 <p>{group.description}</p>
-                <ul>
-                  {group.skills.map((skill) => (
-                    <li key={skill}>{skill}</li>
-                  ))}
-                </ul>
               </article>
             ))}
           </div>
         </section>
-        <section className="journey-section section-pad" id="experience">
-          <div className="section-heading" data-reveal>
-            <div>
-              <span className="eyebrow">03 / THE JOURNEY</span>
-              <h2>
-                The path
-                <br />
-                <em>so far.</em>
-              </h2>
-            </div>
-            <p>
-              사용자를 이해하는 일에서
-              <br />
-              서비스의 구조를 설계하는 일까지.
-            </p>
-          </div>
-          <div className="journey-content">
-            <div className="journey-list">
-              {[
-                {
-                  date: "2026.07 — 2026.09",
-                  company: "신한투자증권",
-                  role: "ICT기획운영부 인턴",
-                  description:
-                    "금융 IT 운영 환경에서 로그 분석 AI Agent 기획, 설계, 개발 및 최종 발표.",
-                  tag: "EXPERIENCE",
-                },
-                {
-                  date: "2025.12 — 2026.07",
-                  company: "프로디지털아카데미 7기",
-                  role: "신한투자증권 / 970시간 수료",
-                  description:
-                    "금융 플랫폼과 클라우드, 풀스택 개발 학습. Pocket Stock 최종 프로젝트 최우수상.",
-                  tag: "EDUCATION",
-                },
-                {
-                  date: "2024.05 — 2025.12",
-                  company: "에코마케팅",
-                  role: "마케팅테크팀 프론트엔드 개발",
-                  description:
-                    "자사몰 개발, 데이터 트래킹, A/B 테스트 플랫폼과 Figma MCP 자동화 도구 개발.",
-                  tag: "EXPERIENCE",
-                },
-                {
-                  date: "2023.10 — 2024.03",
-                  company: "그린컴퓨터아카데미",
-                  role: "UI/UX 반응형 웹디자인 및 웹퍼블리셔 / 760시간 수료",
-                  description:
-                    "웹 표준과 반응형 UI, JavaScript 및 프론트엔드 프로젝트 학습.",
-                  tag: "EDUCATION",
-                },
-                {
-                  date: "2021.03 — 2023.06",
-                  company: "대한민국 육군",
-                  role: "공보정훈 / 홍보문화장교, 중위 만기전역",
-                  description:
-                    "장병 교육과 군 행사 기획 및 운영, 홍보 업무 담당. 군 인트라넷 UI 개선 공모전 참여.",
-                  tag: "EXPERIENCE",
-                },
-                {
-                  date: "2017.03 — 2021.02",
-                  company: "경희대학교",
-                  role: "글로벌커뮤니케이션학부 학사",
-                  description: "GPA 4.02 / 4.5",
-                  tag: "EDUCATION",
-                },
-              ].map((item) => (
-                <article key={item.company} className="journey-row" data-reveal>
-                  <div className="journey-date">
-                    {item.date}
-                    <span>{item.tag}</span>
-                  </div>
-                  <div>
-                    <h3>{item.company}</h3>
-                    <p className="journey-role">{item.role}</p>
-                    <p>{item.description}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <div className="credentials" data-reveal>
-              <span className="eyebrow">CERTIFICATIONS</span>
-              <div>
-                <span>
-                  정보처리기사 <small>2026.09</small>
-                </span>
-                <span>
-                  AWS Solutions Architect – Associate <small>2026.02</small>
-                </span>
-                <span>
-                  웹디자인기능사 <small>2024.04</small>
-                </span>
-                <span>
-                  OPIc IH <small>2025.03</small>
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+
       </main>
       <footer className="contact-section section-pad" id="contact">
         <div className="contact-top">
-          <span className="eyebrow">04 / LET’S CONNECT</span>
-          <a href="#top" className="back-top" aria-label="맨 위로">
-            BACK TO TOP ↑
-          </a>
+          <span className="eyebrow">04 / 연락처</span>
         </div>
-        <a className="contact-title" href={`mailto:${profile.email}`}>
-          Have something
-          <br />
-          <em>in mind?</em>
-          <Arrow diagonal />
-        </a>
-        <div className="contact-links">
-          <div>
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <button
-              type="button"
-              onClick={copyEmail}
-              aria-label="이메일 주소 복사"
-            >
-              {copied ? "복사 완료 ✓" : "주소 복사 +"}
-            </button>
-            <span className="sr-only" role="status">
-              {copied ? "이메일 주소를 복사했습니다." : ""}
-            </span>
-          </div>
-          <a href={profile.github} target="_blank" rel="noreferrer">
-            GitHub <Arrow diagonal />
-          </a>
-        </div>
+        <h2 className="contact-title">우정인</h2>
+        <p className="contact-intro">개발 경험에 관해 궁금한 점은 이메일로 연락해 주세요.</p>
+        <div className="contact-links"><div><a href={`mailto:${profile.email}`}>{profile.email}</a></div></div>
         <div className="footer-bottom">
           <span>© 2026 JUNGIN WOO</span>
-          <span>기획하고, 만들고, 개선합니다.</span>
-          <span>BUILT WITH CARE.</span>
         </div>
+        <div className="footer-return"><a href="#top" className="back-top">맨 위로</a></div>
       </footer>
       <CaseStudy
         project={activeProject}
