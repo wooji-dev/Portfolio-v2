@@ -83,8 +83,8 @@ export const projects: readonly Project[] = [
     year: "2026",
     headline: "운영 로그에\n판단의 근거를 더하다",
     shortDescription:
-      "룰 기반 판별과 비동기 LLM 분석을 분리한 로그 분석 AI Agent.",
-    lede: "Tmax TP 로그의 에러와 위험도를 판별하고 15분 단위 이상 패턴을 확인하는 사내 AI Agent입니다. 기획부터 설계, 개발, 최종 발표까지 단독 수행했습니다.",
+      "신한투자증권 인턴 과제로 개발한 로그 분석 도구 AIOps.",
+    lede: "신한투자증권 인턴 과제로 개발한 로그 분석 도구입니다. Tmax TP 로그의 에러와 위험도를 판별하고 15분 단위 이상 패턴을 확인하도록 구성했습니다. 기획부터 설계, 개발, 최종 발표까지 단독 수행했습니다.",
     tone: "grey",
     slotLayout: "single",
     tags: ["Java", "Spring Boot", "Thymeleaf", "Dify"],

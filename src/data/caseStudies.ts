@@ -41,7 +41,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     learning: '사용자가 비교하려는 행동과 수집 이후의 분석 방식을 알아야 개발 요구사항을 정할 수 있었습니다. 정보가 유지돼야 할 기간에 따라 저장 방식을 나누고, 오류가 실제 구매 과정에 미치는 영향까지 확인하게 됐습니다.',
     verification: '사내 협업과 화면 개선 기록을 근거로 정리했습니다. 사내 코드와 화면은 공개하지 않습니다.',
-    links: [], review: '전환율 측정 기간과 표본 수를 확인하면 보완할 수 있습니다.',
+    links: [],
   },
   {
     id: 'solvps', name: 'solvPS', category: '학습 서비스',
@@ -63,7 +63,6 @@ export const caseStudies: CaseStudy[] = [
     learning: '빌드 성공 이후에도 실제 요청이 동작하는지 확인해야 했습니다. 코드 수집과 배포 모두 단계별 시작과 완료를 나누어 기록하니, 데이터 전달이 멈춘 위치와 설정이 적용되지 않은 지점을 찾을 수 있었습니다.',
     verification: '구현 화면과 공개 코드, 배포 오류 해결 기록을 기준으로 설명했습니다. 서비스의 실제 이용 규모를 입증하는 자료와는 구분합니다.',
     links: [{ label: 'GitHub', href: 'https://github.com/SOLv4/solvPS' }],
-    review: '실제 사용한 사람의 수, 운영 기간, 받은 피드백은 확인 후 추가할 항목입니다.',
   },
   {
     id: 'solmate', name: 'SOLMate', category: '투자 학습 서비스',
@@ -86,7 +85,6 @@ export const caseStudies: CaseStudy[] = [
     verification: '팀 develop 코드와 당시 부하 비교 기록이 기준입니다. 영상은 팀 전체 서비스의 시연이며 기능별 개인 담당 범위는 별도로 표시했습니다.',
     links: [{ label: '서버 코드', href: 'https://github.com/Agile-Driven-High-quality-Developers/SOLMATE_BE/tree/develop' }, { label: '프론트엔드 코드', href: 'https://github.com/Agile-Driven-High-quality-Developers/SOLMATE_FE/tree/develop' }],
     demos: solmateDemos,
-    review: '영상으로 배포 당시의 기능을 확인할 수 있습니다. 실제 이용 인원과 운영 기간은 추가 확인이 필요합니다.',
   },
   {
     id: 'pocketstock', name: 'PocketStock', category: '소수점 투자 서비스',
@@ -113,7 +111,6 @@ export const caseStudies: CaseStudy[] = [
       { id: 'portfolio', title: '보유 자산', caption: '투자 현황과 모은 조각을 확인하는 화면입니다.', src: 'shots/pocketstock-3.mp4', webm: 'shots/pocketstock-3.webm', poster: 'shots/pocketstock-3.jpg', duration: '0:12', width: 540, height: 1174 },
       { id: 'rebalancing', title: '리밸런싱', caption: '만기 자금의 배분 비율과 매수할 배당주를 정하고, 배당 재투자와 예금 재예치를 설정하는 흐름입니다.', src: 'shots/pocketstock-4.mp4', poster: 'shots/pocketstock-4.jpg', duration: '0:50', width: 540, height: 1174 },
     ],
-    review: '실제 사용 인원, 운영 기간과 사용자 피드백은 확인 후 추가할 항목입니다.',
   },
   {
     id: 'mcp', name: 'Figma MCP', category: '개발 업무 도구',
@@ -133,12 +130,11 @@ export const caseStudies: CaseStudy[] = [
     learning: 'AI에 제공할 기능을 나눌 때는 실행에 필요한 입력뿐 아니라 결과를 검토할 정보도 정해야 했습니다. 원본 ID와 파일을 남겨 결과를 대조하고, 응답 내용 외에 실제 전송 경로까지 확인하는 방법을 익혔습니다.',
     verification: 'TypeScript 서버의 활성 도구 7개와 입력 검증, 원본 추적, 출력 분리 동작을 기준으로 정리했습니다.',
     links: [{ label: 'GitHub', href: 'https://github.com/wooji-dev/figmaMCP_server' }],
-    review: '업무시간 약 40% 단축 기록은 측정 대상과 기간, 도구 사용 인원을 확인한 뒤 대표 성과로 반영할 수 있습니다.',
   },
   {
     id: 'aiops', name: 'AIOps', category: '운영 분석 도구',
     title: '오류 설명과 분석 근거를\n한곳에서 확인하도록 만들었습니다.',
-    summary: 'Tmax TP 오류 로그를 분석하고 운영자가 원본, 매뉴얼과 AI 분석 초안을 검토하는 사내 개발 과제입니다.',
+    summary: '신한투자증권 인턴 과제로 개발한 로그 분석 도구입니다. 운영자가 Tmax TP 오류 로그 원본, 매뉴얼과 AI 분석 초안을 검토하도록 구성했습니다.',
     image: 'imgs/aiops-dashboard.png', imageAlt: 'AIOps 오류 분석과 위험도 대시보드',
     period: '2026.07.27 ~ 2026.09.04', team: '1명', role: '운영 요구사항 정리, 서버와 화면 6종, Dify 흐름과 검증 도구 개발 및 발표',
     audience: '오류 코드와 반복되는 로그의 의미를 확인하는 운영 담당자', status: '신한투자증권 인턴 과제',
@@ -153,7 +149,7 @@ export const caseStudies: CaseStudy[] = [
       { title: '오류를 찾은 과정과 검증 범위', paragraphs: ['날짜를 JSON으로 바꾸는 설정이 빠져 AI 요청이 전송되지 않았는데, 예외 처리가 빈 목록을 반환해 분석 결과가 없는 것처럼 보였습니다. Spring이 구성한 ObjectMapper를 사용하도록 바꿔 요청 생성 단계의 오류를 수정했습니다.', 'FATAL이 INFO로 표시되는 등급 변환 누락도 서버, Dify와 화면 통계를 순서대로 대조해 수정했습니다. 로그 상황 10종을 재현하는 도구로 개발 중 시나리오 검증 시간을 1시간에서 30초로 줄였습니다. 이 값은 AI 한 건의 추론 시간이나 실운영 탐지 정확도가 아닙니다.'] },
     ],
     learning: 'AI 응답을 비동기로 처리하는 것과 데이터를 잃지 않는 것은 별개의 문제였습니다. 실패 원인을 확인할 정보와 재시도 조건을 설계하고, 원본 코드부터 요청 데이터와 화면 표시까지 단계별로 대조하는 습관을 갖게 됐습니다.',
-    verification: '인턴 과제의 개발 환경에서 로그 상황 10종을 재현해 검증했습니다. 실운영 탐지 정확도와 장애 예방 효과는 별도 검증이 필요합니다.',
+    verification: '인턴 과제의 개발 환경에서 로그 상황 10종을 재현해 검증했습니다. 실제 운영 로그의 탐지 정확도와 장애 예방 효과는 검증 범위에 포함하지 않았습니다.',
     links: [{ label: 'GitHub', href: 'https://github.com/wooji-dev/AIOps' }],
   },
   {
@@ -185,6 +181,6 @@ export const caseStudies: CaseStudy[] = [
     change: '데이터 처리 단계를 블록으로 나누고 각 기능과 전체 순서를 함께 보도록 화면을 설계했습니다. 베타 테스트에서 받은 의견을 다음 설계에 반영했습니다.',
     sections: [{ title: '사용 목적을 기준으로 정한 정보 배치', paragraphs: ['기술 구조와 업무상의 확인 순서를 함께 정리하고, 정보의 우선순위와 배치를 조정했습니다. 같은 화면에서 요구사항과 데이터 처리 과정을 논의할 수 있도록 구성했습니다.', '베타 테스트에서 긍정적인 사용성 의견을 받았습니다. 요구사항 분석과 UI 설계를 담당했으며, 받은 의견을 다음 설계에 반영했습니다.'] }],
     learning: '사용자가 기능을 통해 어떤 업무를 하려는지 알아야 표시 순서를 정할 수 있었습니다. 직군마다 다른 요구를 실제 화면 배치로 구체화하고, 사용 의견으로 설계를 검토하는 방법을 익혔습니다.',
-    verification: '정확한 프로젝트 시작일과 종료일은 별도 확인 대상입니다. 사내 코드와 화면은 공개하지 않습니다.', links: [],
+    verification: '에코마케팅 재직 중 요구사항 정리와 UI 설계에 참여했습니다. 사내 코드와 화면은 공개하지 않습니다.', links: [],
   },
 ];
