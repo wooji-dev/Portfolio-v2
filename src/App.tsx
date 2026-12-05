@@ -24,7 +24,7 @@ const stackGroups = [
     title: "Java, Spring Boot, Redis",
     number: "01",
     description:
-      "신한투자증권 인턴으로 Java와 Spring Boot 기반의 오류 로그 분석 도구를 개발하고, 미등록 오류의 AI 분석을 비동기로 처리했습니다. 모의투자 플랫폼에서는 인증과 시세 조회 API를, 소수점 투자 플랫폼에서는 사용자 인증과 거래 전 인증을 개발했습니다. 주문 상태 처리와 DB 락은 팀원과 함께 구현했습니다.",
+      "신한투자증권 인턴 과제로 Java와 Spring Boot 기반의 로그 분석 도구 AIOps를 개발하고, 미등록 오류의 AI 분석을 비동기로 처리했습니다. 모의투자 플랫폼에서는 인증과 시세 조회 API를, 소수점 투자 플랫폼에서는 사용자 인증과 거래 전 인증을 개발했습니다. 주문 상태 처리와 DB 락은 팀원과 함께 구현했습니다.",
   },
   {
     title: "JavaScript, TypeScript, React, Next.js",
@@ -36,7 +36,7 @@ const stackGroups = [
     title: "MCP, Claude API, Dify",
     number: "03",
     description:
-      "디자인 정보 조회와 파일 출력을 MCP 도구로 연결했습니다. 알고리즘 학습 플랫폼에서는 풀이 이력을 AI 분석에 전달하고, 사내 로그 분석 도구에서는 운영자가 원본 로그와 분석 근거를 검토하도록 구성했습니다.",
+      "디자인 정보 조회와 파일 출력을 MCP 도구로 연결했습니다. 알고리즘 학습 플랫폼에서는 풀이 이력을 AI 분석에 전달하고, 인턴 과제로 개발한 AIOps에서는 운영자가 원본 로그와 분석 근거를 검토하도록 구성했습니다.",
   },
   {
     title: "AWS, GitHub Actions, CodeDeploy, PM2",
@@ -556,7 +556,7 @@ export default function App() {
                   company: "신한투자증권",
                   role: "ICT기획운영부 인턴",
                   description:
-                    "금융 IT 운영 환경에서 로그 분석 AI Agent 기획, 설계, 개발 및 최종 발표.",
+                    "인턴 과제로 로그 분석 도구 AIOps 기획, 설계, 개발 및 최종 발표.",
                   tag: "경력",
                 },
                 {
