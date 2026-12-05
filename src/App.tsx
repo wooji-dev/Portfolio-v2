@@ -13,23 +13,36 @@ const filters = [
   "AI & Automation",
   "Web & Data",
 ] as const;
-const categoryLabels: Record<string, string> = { "All work": "전체", "Finance": "금융", "AI & Automation": "AI와 자동화", "Web & Data": "웹과 데이터" };
+const categoryLabels: Record<string, string> = {
+  "All work": "전체",
+  Finance: "금융",
+  "AI & Automation": "AI와 자동화",
+  "Web & Data": "웹과 데이터",
+};
 const stackGroups = [
   {
-    title: "Java, Spring Boot, Redis", number: "01",
-    description: "신한투자증권 인턴으로 Java와 Spring Boot 기반의 오류 로그 분석 도구를 개발하고, 미등록 오류의 AI 분석을 비동기로 처리했습니다. 모의투자 플랫폼에서는 인증과 시세 조회 API를, 소수점 투자 플랫폼에서는 사용자 인증과 거래 전 인증을 개발했습니다. 주문 상태 처리와 DB 락은 팀원과 함께 구현했습니다.",
+    title: "Java, Spring Boot, Redis",
+    number: "01",
+    description:
+      "신한투자증권 인턴으로 Java와 Spring Boot 기반의 오류 로그 분석 도구를 개발하고, 미등록 오류의 AI 분석을 비동기로 처리했습니다. 모의투자 플랫폼에서는 인증과 시세 조회 API를, 소수점 투자 플랫폼에서는 사용자 인증과 거래 전 인증을 개발했습니다. 주문 상태 처리와 DB 락은 팀원과 함께 구현했습니다.",
   },
   {
-    title: "JavaScript, TypeScript, React, Next.js", number: "02",
-    description: "에코마케팅에서 JavaScript로 자사몰 화면과 A/B 테스트 플랫폼을 개발하고, 사용자 행동 데이터를 수집해 화면 개선에 활용했습니다. 소수점 투자 플랫폼에서는 React와 Next.js 기반 프론트엔드를 전담했습니다. 서버 데이터와 화면 상태를 나누고, 주문 접수와 체결에 맞춰 자산과 주문 목록을 갱신했습니다.",
+    title: "JavaScript, TypeScript, React, Next.js",
+    number: "02",
+    description:
+      "에코마케팅에서 JavaScript로 자사몰 화면과 A/B 테스트 플랫폼을 개발하고, 사용자 행동 데이터를 수집해 화면 개선에 활용했습니다. 소수점 투자 플랫폼에서는 React와 Next.js 기반 프론트엔드를 전담했습니다. 서버 데이터와 화면 상태를 나누고, 주문 접수와 체결에 맞춰 자산과 주문 목록을 갱신했습니다.",
   },
   {
-    title: "MCP, Claude API, Dify", number: "03",
-    description: "디자인 정보 조회와 파일 출력을 MCP 도구로 연결했습니다. 알고리즘 학습 플랫폼에서는 풀이 이력을 AI 분석에 전달하고, 사내 로그 분석 도구에서는 운영자가 원본 로그와 분석 근거를 검토하도록 구성했습니다.",
+    title: "MCP, Claude API, Dify",
+    number: "03",
+    description:
+      "디자인 정보 조회와 파일 출력을 MCP 도구로 연결했습니다. 알고리즘 학습 플랫폼에서는 풀이 이력을 AI 분석에 전달하고, 사내 로그 분석 도구에서는 운영자가 원본 로그와 분석 근거를 검토하도록 구성했습니다.",
   },
   {
-    title: "AWS, GitHub Actions, CodeDeploy, PM2", number: "04",
-    description: "알고리즘 학습 플랫폼의 배포 과정을 연결하고, 설정 파일 유실과 인증 실패를 수정했습니다. 설정 복원 후 앱을 다시 실행하고 실제 로그인까지 확인했습니다.",
+    title: "AWS, GitHub Actions, CodeDeploy, PM2",
+    number: "04",
+    description:
+      "알고리즘 학습 플랫폼의 배포 과정을 연결하고, 설정 파일 유실과 인증 실패를 수정했습니다. 설정 복원 후 앱을 다시 실행하고 실제 로그인까지 확인했습니다.",
   },
 ];
 
@@ -225,7 +238,10 @@ function CaseStudy({
   if (!project) return null;
   const story = caseStudies.find((item) => item.id === project.id)!;
   const imageSlots = project.slots.filter((slot) => !slot.video);
-  const showUsageMetadata = story.status !== "교육 팀 프로젝트" && project.id !== "mcp" && project.id !== "aiops";
+  const showUsageMetadata =
+    story.status !== "교육 팀 프로젝트" &&
+    project.id !== "mcp" &&
+    project.id !== "aiops";
   const metadata = [
     { label: "개발 기간", value: story.period },
     { label: "팀 구성", value: story.team },
@@ -233,10 +249,12 @@ function CaseStudy({
     { label: "사용 대상", value: story.audience },
     { label: "수행 환경", value: story.status },
     { label: "주요 기술", value: story.tags.join(", ") },
-    ...(showUsageMetadata ? [
-      { label: "운영 기간과 상태", value: story.operation },
-      { label: "이용 규모", value: story.users },
-    ] : []),
+    ...(showUsageMetadata
+      ? [
+          { label: "운영 기간과 상태", value: story.operation },
+          { label: "이용 규모", value: story.users },
+        ]
+      : []),
   ];
   return (
     <dialog
@@ -264,7 +282,9 @@ function CaseStudy({
           </button>
         </div>
         <header className="case-header">
-          <span className="eyebrow">{categoryLabels[project.category ?? ""]}</span>
+          <span className="eyebrow">
+            {categoryLabels[project.category ?? ""]}
+          </span>
           <h2 id="case-title">{project.eyebrow}</h2>
           <p>{story.summary}</p>
           <span className="case-highlight">{story.result}</span>
@@ -407,10 +427,10 @@ export default function App() {
       window.history.replaceState(null, "", "#work");
   }
   const navLinks = [
-    ["work", "프로젝트"],
-    ["about", "소개"],
-    ["experience", "경력"],
-    ["contact", "연락처"],
+    ["experience", "Experience"],
+    ["work", "Projects"],
+    ["about", "About"],
+    ["contact", "Contact"],
   ];
   return (
     <>
@@ -421,7 +441,7 @@ export default function App() {
         <a href="#top" className="wordmark" aria-label="우정인 포트폴리오 홈">
           wooji<span>.</span>
         </a>
-        <nav className="desktop-nav" aria-label="메인 메뉴">
+        <nav className="desktop-nav" aria-label="Main navigation">
           {navLinks.map(([id, label]) => (
             <a
               key={id}
@@ -438,16 +458,16 @@ export default function App() {
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          aria-label={menuOpen ? "메뉴 닫기" : "메뉴 열기"}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
         >
-          {menuOpen ? "닫기 −" : "메뉴 +"}
+          {menuOpen ? "Close −" : "Menu +"}
         </button>
       </header>
       {menuOpen && (
         <nav
           id="mobile-menu"
           className="mobile-nav"
-          aria-label="모바일 메뉴"
+          aria-label="Mobile navigation"
           onKeyDown={(e) => {
             if (e.key === "Escape") setMenuOpen(false);
           }}
@@ -466,13 +486,19 @@ export default function App() {
             <span>
               우정인 <span className="muted">/</span> 풀스택 개발자
             </span>
-            <span>서울 / 2026</span>
+            <span>2026</span>
           </div>
           <div className="hero-main">
             <h1 className="hero-title-korean">
-              <span className="hero-line"><span>사용자의 행동을 살피고,</span></span>
-              <span className="hero-line hero-line-accent"><span>화면부터 서버까지</span></span>
-              <span className="hero-line"><span>개발합니다.</span></span>
+              <span className="hero-line">
+                <span>사용자의 행동을 살피고,</span>
+              </span>
+              <span className="hero-line hero-line-accent">
+                <span>화면부터 서버까지</span>
+              </span>
+              <span className="hero-line">
+                <span>개발합니다.</span>
+              </span>
             </h1>
           </div>
           <div className="hero-intro">
@@ -483,8 +509,17 @@ export default function App() {
               입니다.
             </p>
             <div className="hero-actions">
-              <a href="#work" className="pill-button primary-button">프로젝트 살펴보기</a>
-              <a href={profile.github} className="pill-button primary-button" target="_blank" rel="noreferrer">GitHub 보기</a>
+              <a href="#work" className="pill-button primary-button">
+                프로젝트 살펴보기
+              </a>
+              <a
+                href={profile.github}
+                className="pill-button primary-button"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub 보기
+              </a>
             </div>
           </div>
           <div className="hero-bottom">
@@ -505,9 +540,7 @@ export default function App() {
           <div className="section-heading" data-reveal>
             <div>
               <span className="eyebrow">01 / 걸어온 길</span>
-              <h2>
-                경력과 교육
-              </h2>
+              <h2>경력과 교육</h2>
             </div>
             <p>
               사용자를 이해하는 일에서
@@ -605,13 +638,9 @@ export default function App() {
           <div className="section-heading" data-reveal>
             <div>
               <span className="eyebrow">02 / 개발 경험</span>
-              <h2>
-                프로젝트
-              </h2>
+              <h2>프로젝트</h2>
             </div>
-            <p>
-              프로젝트별로 맡은 역할과 문제를 해결한 과정을 정리했습니다.
-            </p>
+            <p>프로젝트별로 맡은 역할과 문제를 해결한 과정을 정리했습니다.</p>
           </div>
           <div className="work-controls">
             <div
@@ -668,7 +697,10 @@ export default function App() {
                     </h3>
                     <span>{project.year}</span>
                   </div>
-                  <p className="project-desc">{caseStudies.find((item) => item.id === project.id)?.summary ?? project.shortDescription}</p>
+                  <p className="project-desc">
+                    {caseStudies.find((item) => item.id === project.id)
+                      ?.summary ?? project.shortDescription}
+                  </p>
                   <div className="project-tags">
                     {project.tags?.map((tag) => (
                       <span key={tag}>{tag}</span>
@@ -695,9 +727,7 @@ export default function App() {
           <div className="about-intro" data-reveal>
             <div>
               <span className="eyebrow">03 / 나의 소개</span>
-              <h2 className="about-title">
-                소개
-              </h2>
+              <h2 className="about-title">소개</h2>
               <span className="about-name">
                 우정인 <span>JUNGIN WOO</span>
               </span>
@@ -732,19 +762,28 @@ export default function App() {
             ))}
           </div>
         </section>
-
       </main>
       <footer className="contact-section section-pad" id="contact">
         <div className="contact-top">
           <span className="eyebrow">04 / 연락처</span>
         </div>
         <h2 className="contact-title">우정인</h2>
-        <p className="contact-intro">개발 경험에 관해 궁금한 점은 이메일로 연락해 주세요.</p>
-        <div className="contact-links"><div><a href={`mailto:${profile.email}`}>{profile.email}</a></div></div>
+        <p className="contact-intro">
+          개발 경험에 관해 궁금한 점은 이메일로 연락해 주세요.
+        </p>
+        <div className="contact-links">
+          <div>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          </div>
+        </div>
         <div className="footer-bottom">
           <span>© 2026 JUNGIN WOO</span>
         </div>
-        <div className="footer-return"><a href="#top" className="back-top">맨 위로</a></div>
+        <div className="footer-return">
+          <a href="#top" className="back-top">
+            맨 위로
+          </a>
+        </div>
       </footer>
       <CaseStudy
         project={activeProject}
