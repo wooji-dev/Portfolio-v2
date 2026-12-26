@@ -23,11 +23,11 @@
     "href": "https://github.com/PocketStock-PDA/frontend/blob/5f08cf6afc622b98a8d1164469d233afd2549ff6/src/lib/utils/currency.ts#L1",
     "code": "import Decimal from \"decimal.js\";\nimport { toDecimal } from \"@/lib/utils/decimal\";\n\nDecimal.set({ precision: 20, rounding: Decimal.ROUND_DOWN });\n\nexport const formatKRW = (amount: number | string | null | undefined): string =>\n  toDecimal(amount).toFixed(0).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\") + \"원\";\n\nexport const formatUSD = (amount: number | string | null | undefined): string =>\n  \"$\" + toDecimal(amount).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");\n"
   },
-  "pocket-auth": {
-    "label": "거래 인증의 ONCE와 KEEP 분기",
-    "path": "user/src/main/java/com/pocketstock/user/security/TxnAuthGuard.java",
-    "href": "https://github.com/PocketStock-PDA/backend/blob/91c2449a31e72c55bcaddd9f19d45e1a4f80824c/user/src/main/java/com/pocketstock/user/security/TxnAuthGuard.java#L37",
-    "code": "            String value = redis.opsForValue().get(key);\n            if (value == null) {\n                authorized = false;\n            } else if (TxnAuth.VALUE_ONCE.equals(value)) {\n                authorized = redis.opsForValue().getAndDelete(key) != null;\n            } else {\n                authorized = true;\n            }"
+  "pocket-cma": {
+    "label": "계좌 조회 전 사용자 인증 확인",
+    "path": "ledger-api/src/main/java/com/pocketstock/ledger/cma/service/CmaQueryService.java",
+    "href": "https://github.com/PocketStock-PDA/backend/blob/90e6e612eebe7cfac7066ee89407ad8017267bc4/ledger-api/src/main/java/com/pocketstock/ledger/cma/service/CmaQueryService.java#L247",
+    "code": "    private void requireUser(Long userId) {\n        if (userId == null) {\n            throw new BusinessException(ErrorCode.UNAUTHORIZED, \"로그인이 필요합니다.\");\n        }\n    }"
   },
   "sol-order": {
     "label": "잔고 확인과 대기 주문 저장",

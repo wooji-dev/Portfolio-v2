@@ -24,25 +24,25 @@ const stackGroups = [
     title: "Java, Spring Boot, Redis",
     number: "01",
     description:
-      "신한투자증권 인턴 과제로 Java와 Spring Boot 기반의 로그 분석 도구 AIOps를 개발하고, 미등록 오류의 AI 분석을 비동기로 처리했습니다. 모의투자 플랫폼에서는 인증과 시세 조회 API를, 소수점 투자 플랫폼에서는 사용자 인증과 거래 전 인증을 개발했습니다. 주문 상태 처리와 DB 락은 팀원과 함께 구현했습니다.",
+      "신한투자증권에서 운영 로그 분석 API를 개발했습니다. 모의투자 서비스에서는 팀원들과 주문 처리와 잔고 관리 기능을 구현했습니다. 소수점 투자 서비스에서는 계좌 비밀번호를 검증하고 인증 상태를 Redis에 저장하는 API를 만들었습니다.",
   },
   {
     title: "JavaScript, TypeScript, React, Next.js",
     number: "02",
     description:
-      "에코마케팅에서 JavaScript로 자사몰 화면과 A/B 테스트 플랫폼을 개발하고, 사용자 행동 데이터를 수집해 화면 개선에 활용했습니다. 소수점 투자 플랫폼에서는 React와 Next.js 기반 프론트엔드를 전담했습니다. 서버 데이터와 화면 상태를 나누고, 주문 접수와 체결에 맞춰 자산과 주문 목록을 갱신했습니다.",
+      "에코마케팅에서 쇼핑몰 방문자에게 서로 다른 화면을 보여 주고 구매 기록을 비교하는 A/B 테스트 기능을 개발했습니다. 소수점 투자 서비스에서는 주문 접수와 체결을 구분해 잔고와 주문 내역을 갱신했습니다.",
   },
   {
     title: "MCP, Claude API, Dify",
     number: "03",
     description:
-      "디자인 정보 조회와 파일 출력을 MCP 도구로 연결했습니다. 알고리즘 학습 플랫폼에서는 풀이 이력을 AI 분석에 전달하고, 인턴 과제로 개발한 AIOps에서는 운영자가 원본 로그와 분석 근거를 검토하도록 구성했습니다.",
+      "Figma MCP로 시안의 문구와 스타일을 추출했습니다. 알고리즘 학습 서비스에서는 Claude API로 풀이 이력을 분석했고, AIOps에서는 Dify로 오류 원인과 조치 방법을 정리했습니다.",
   },
   {
     title: "AWS, GitHub Actions, CodeDeploy, PM2",
     number: "04",
     description:
-      "알고리즘 학습 플랫폼의 배포 과정을 연결하고, 설정 파일 유실과 인증 실패를 수정했습니다. 설정 복원 후 앱을 다시 실행하고 실제 로그인까지 확인했습니다.",
+      "알고리즘 학습 서비스의 배포를 자동화했습니다. 설정 파일이 사라져 로그인할 수 없었습니다. 설치 전에 파일을 백업하고 설치 후에 복원하도록 스크립트를 수정했습니다.",
   },
 ];
 
@@ -491,7 +491,7 @@ export default function App() {
           <div className="hero-main">
             <h1 className="hero-title-korean">
               <span className="hero-line">
-                <span>사용자의 행동을 살피고,</span>
+                <span>사용자 행동을 분석하고,</span>
               </span>
               <span className="hero-line hero-line-accent">
                 <span>화면부터 서버까지</span>
@@ -503,14 +503,14 @@ export default function App() {
           </div>
           <div className="hero-intro">
             <p>
-              사용하기 쉬운 화면부터 안정적인 서비스까지.
+              쇼핑몰과 금융 서비스를 개발한
               <br />
-              프론트엔드와 백엔드를 연결하는 개발자 <strong>우정인</strong>
+              풀스택 개발자 <strong>우정인</strong>
               입니다.
             </p>
             <div className="hero-actions">
               <a href="#work" className="pill-button primary-button">
-                프로젝트 살펴보기
+                프로젝트 보기
               </a>
               <a
                 href={profile.github}
@@ -543,9 +543,9 @@ export default function App() {
               <h2>경력과 교육</h2>
             </div>
             <p>
-              사용자를 이해하는 일에서
+              쇼핑몰 화면 개발부터
               <br />
-              서비스의 구조를 설계하는 일까지.
+              금융 서비스의 거래 처리까지
             </p>
           </div>
           <div className="journey-content">
@@ -556,7 +556,7 @@ export default function App() {
                   company: "신한투자증권",
                   role: "ICT기획운영부 인턴",
                   description:
-                    "인턴 과제로 로그 분석 도구 AIOps 기획, 설계, 개발 및 최종 발표.",
+                    "운영 로그 분석 도구 AIOps 설계 및 개발, 시나리오 10종 검증",
                   tag: "경력",
                 },
                 {
@@ -564,7 +564,7 @@ export default function App() {
                   company: "프로디지털아카데미 7기",
                   role: "신한투자증권 / 970시간 수료",
                   description:
-                    "금융 플랫폼과 클라우드, 풀스택 개발 학습. 우수 수료생 선정. Pocket Stock 최종 프로젝트 최우수상.",
+                    "우수 수료생 선정, 소수점 투자 서비스 Pocket Stock으로 팀 최우수상 수상",
                   tag: "교육",
                 },
                 {
@@ -572,7 +572,7 @@ export default function App() {
                   company: "에코마케팅",
                   role: "마케팅테크팀 프론트엔드 개발",
                   description:
-                    "자사몰 개발, 데이터 트래킹, A/B 테스트 플랫폼과 Figma MCP 자동화 도구 개발.",
+                    "자사몰과 A/B 테스트 플랫폼 개발, Figma MCP로 퍼블리싱 자동화",
                   tag: "경력",
                 },
                 {
@@ -734,17 +734,16 @@ export default function App() {
             </div>
             <div>
               <h3 className="about-statement">
-                프론트엔드 개발과 서버 구현 경험
+                쇼핑몰과 금융 서비스 개발 경험
               </h3>
               <p>
-                커머스 프론트엔드 개발로 시작해 금융 플랫폼의 거래 처리와 AI
-                자동화로 개발 범위를 넓혀왔습니다. 화면에서 시작한 요청이
-                서버에서 처리되고 데이터로 남는 과정을 함께 살핍니다.
+                에코마케팅에서 자사몰과 광고주 쇼핑몰 약 20곳의 화면을 개발했습니다.
+                방문자가 어떤 화면에서 상품을 장바구니에 담고 구매했는지 기록하는 기능도 만들었습니다.
               </p>
               <p>
-                약 20개 자사몰과 광고주 쇼핑몰을 개발하며 고객 행동 데이터를
-                바탕으로 화면을 개선했습니다. 이후 모의투자, 소수점 투자, 로그
-                분석 프로젝트에서 실시간 데이터와 거래 인증을 다뤘습니다.
+                신한투자증권 프로디지털아카데미에서 팀원들과 모의투자 서비스를 만들고
+                소수점 투자 서비스의 주문 화면과 거래 인증 API를 개발했습니다.
+                이후 신한투자증권 인턴으로 운영 로그 분석 도구를 만들었습니다.
               </p>
             </div>
           </div>

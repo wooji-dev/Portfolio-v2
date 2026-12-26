@@ -10,8 +10,8 @@ export const projects: readonly Project[] = [
     year: "2026",
     headline: "작은 잔돈이\n투자가 되는 경험",
     shortDescription:
-      "잔돈과 포인트를 모으는 소수점 투자 웹앱. 전 화면과 거래 인증을 개발했습니다.",
-    lede: "카드 결제 잔돈과 포인트로 소수점 주식에 투자하는 모바일 중심 웹앱입니다. 프론트엔드 전체와 User / Security 백엔드, 거래 인증을 맡았습니다.",
+      "소수점 투자 서비스의 화면과 거래 인증 API를 개발했습니다.",
+    lede: "카드 결제 잔돈과 포인트로 주식에 투자하는 모바일 웹앱입니다. 프론트엔드를 전담하고 회원 및 거래 인증 API를 개발했습니다.",
     tone: "light",
     slotLayout: "phone",
     tags: ["TypeScript", "Next.js", "Java", "Spring Boot", "Redis"],
@@ -38,7 +38,7 @@ export const projects: readonly Project[] = [
       },
       {
         label: "담당",
-        value: "프론트엔드 전담, User / Security 백엔드, 거래 인증",
+        value: "프로젝트 관리, 프론트엔드 전담, 회원 및 거래 인증 API 개발",
       },
       {
         label: "기술",
@@ -63,7 +63,7 @@ export const projects: readonly Project[] = [
       {
         heading: "거래 인증",
         paragraphs: [
-          "Servlet Filter 기반 JWT 인증과 Redis 세션 기반 거래 인증을 구현했습니다. KEEP과 ONCE를 구분하고 getAndDelete로 일회성 인증값을 원자적으로 소비하도록 했습니다. 인증 모듈은 core와 ledger 앱이 함께 사용하도록 분리했습니다.",
+          "계좌 비밀번호를 확인한 뒤 Redis에 인증 상태를 저장했습니다. 거래 직전에 인증 여부를 확인하는 공통 모듈은 팀원이 구현했습니다.",
         ],
       },
       {
@@ -128,7 +128,7 @@ export const projects: readonly Project[] = [
       {
         heading: "문제",
         paragraphs: [
-          "등급 구분 없이 전달되는 알림 속에 중요한 로그가 묻혔습니다. 에러 사전과 매뉴얼이 로그에 연결되지 않아 같은 에러도 담당자가 매번 다시 확인해야 했습니다. 단건 로그를 시간 단위로 묶어 패턴을 살펴볼 흐름도 필요했습니다.",
+          "반복되는 알림 속에서 긴급한 오류를 찾기 어려웠습니다. 운영자가 오류 코드별 설명과 조치 방법, 시간대별 발생 내역을 확인할 수 있도록 했습니다.",
         ],
       },
       {
@@ -311,7 +311,7 @@ export const projects: readonly Project[] = [
     headline: "고객의 행동을\n더 정확하게 읽다",
     shortDescription:
       "쇼핑몰의 URL 정규화와 테스트 그룹 유지, 리다이렉트 예외 처리를 구현했습니다.",
-    lede: "쇼핑몰 방문자를 URL과 UTM 유입 정보로 구분하고 원본과 대안 페이지의 행동을 비교하는 A/B 테스트 플랫폼입니다. 프론트엔드와 테스트 배정, 리다이렉트 로직을 맡았습니다.",
+    lede: "기존 화면과 새 화면의 구매 전환율을 비교하는 사내 A/B 테스트 도구입니다. 방문자에게 보여 줄 화면을 정하고 장바구니와 구매 기록을 수집하는 기능을 개발했습니다.",
     tone: "light",
     slotLayout: "single",
     tags: ["JavaScript", "Fetch API", "Cookie", "sessionStorage"],
@@ -337,7 +337,7 @@ export const projects: readonly Project[] = [
       {
         heading: "구현",
         paragraphs: [
-          "URL을 정규화하고 최초 유입 UTM을 세션에 보존했습니다. 가중치로 배정한 테스트 그룹은 쿠키에 저장해 유지하고, 만료일을 테스트 종료일에 맞췄습니다. 같은 페이지로의 중복 리다이렉트와 무한 루프를 방지했습니다.",
+          "주소의 매개변수를 정렬한 뒤 비교해 같은 페이지로 반복해서 이동하는 문제를 해결했습니다. 처음 보여 준 화면은 쿠키에, 첫 방문 경로는 sessionStorage에 저장했습니다.",
           "데이터 엔지니어와 이벤트 로그 형식을 맞추고 URL 인식 오류는 Teams 웹훅으로 알렸습니다. 외부 설정 조회가 실패해도 쇼핑몰 페이지가 동작하도록 예외 처리했습니다.",
         ],
       },
