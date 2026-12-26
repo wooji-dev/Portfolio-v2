@@ -358,7 +358,7 @@ export const projects: readonly Project[] = [
     year: "2026",
     headline: "함께 푸는 알고리즘,\n이어지는 학습 기록",
     shortDescription:
-      "풀이 코드 수집부터 AI 학습 분석과 배포까지 연결한 알고리즘 협업 플랫폼.",
+      "백준 풀이를 공유하고 AI로 학습 이력을 분석하는 알고리즘 스터디 서비스.",
     lede: "백준 풀이 코드를 자동으로 수집하고 solved.ac 학습 이력으로 취약 유형과 맞춤 문제를 안내하는 알고리즘 협업 플랫폼입니다.",
     tone: "grey",
     slotLayout: "single",
@@ -383,7 +383,7 @@ export const projects: readonly Project[] = [
       },
       {
         label: "담당",
-        value: "프론트엔드, AI 분석, Chrome 확장 프로그램, 인증 및 배포",
+        value: "회원 인증, 팀 대시보드와 풀이 비교 화면 개발, 배포 자동화 참여",
       },
       {
         label: "기술",
@@ -413,7 +413,7 @@ export const projects: readonly Project[] = [
       {
         heading: "배포",
         paragraphs: [
-          "GitHub Actions, S3, CodeDeploy와 EC2로 자동 배포 파이프라인을 구축했습니다. 배포 중 환경변수가 유실되는 문제를 백업 및 복원 훅으로 해결하고 실행 사용자 권한과 PM2 재기동 시 인증값 주입 절차를 정리했습니다.",
+          "팀원들과 배포 스크립트를 수정해 설치 전에 인증 설정 파일을 백업하고 설치 후 복원하도록 했습니다. 저는 재배포 후 직접 로그인해 인증이 정상적으로 작동하는지 확인했습니다.",
         ],
       },
     ],
