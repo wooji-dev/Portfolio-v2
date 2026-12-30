@@ -29,7 +29,9 @@ a {
 }
 button:focus-visible,
 a:focus-visible,
-video:focus-visible {
+video:focus-visible,
+summary:focus-visible,
+pre:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
@@ -77,6 +79,16 @@ em {
 }
 .skip-link:focus {
   top: 15px;
+}
+:where(main, main > section, footer)[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+:where(main:focus-visible, .hero:focus-visible) h1, :where(main > section, footer):focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
 }
 .eyebrow {
   font: 400 11px/1.5 var(--font-mono);
@@ -178,7 +190,7 @@ em {
   color: var(--ink);
 }
 .muted {
-  color: #b6b5af;
+  color: var(--muted);
   margin: 0 12px;
 }
 .hero-main {
@@ -192,7 +204,8 @@ em {
 }
 .hero h1 > span {
   display: block;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   overflow: clip;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
@@ -474,11 +487,17 @@ em {
   gap: 54px 30px;
 }
 .project-card {
+  position: relative;
   min-width: 0;
 }
+.project-card-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
 .project-card-button {
-  display: block;
-  width: 100%;
+  letter-spacing: inherit;
   padding: 0;
   text-align: left;
   background: none;
@@ -490,7 +509,6 @@ em {
   isolation: isolate;
 }
 .project-visual {
-  container-type: inline-size;
   position: relative;
   aspect-ratio: 1.48;
   overflow: hidden;
@@ -499,7 +517,7 @@ em {
   justify-content: center;
   transition: transform 0.65s var(--ease);
 }
-.project-card-button:hover .project-visual {
+.project-card:hover .project-visual {
   transform: scale(1.035);
 }
 .card-category {
@@ -532,8 +550,8 @@ em {
   width: 17px;
   height: 17px;
 }
-.project-card-button:hover .card-view,
-.project-card-button:focus-visible .card-view {
+.project-card:hover .card-view,
+.project-card:focus-within .card-view {
   opacity: 1;
   transform: none;
 }
@@ -563,7 +581,7 @@ em {
 .project-desc {
   font-size: 13px;
   line-height: 1.85;
-  color: #6c6b66;
+  color: var(--muted);
   margin: 10px 0 15px;
   word-break: keep-all;
 }
@@ -572,12 +590,12 @@ em {
   flex-wrap: wrap;
   gap: 7px 15px;
   font: 11px var(--font-display);
-  color: #7a7974;
+  color: var(--muted);
 }
 .project-tags span:not(:last-child)::after {
   content: "/";
   margin-left: 15px;
-  color: #b6b5af;
+  color: var(--muted);
 }
 .pocket-visual {
   background: #e9e8f0;
@@ -618,6 +636,7 @@ em {
   background: #e4eaf3;
 }
 .legacy-visual {
+  font-size: clamp(0.5rem, 1.2vw, 0.9375rem);
   --font-display: "Space Grotesk", "Noto Sans KR", sans-serif;
   display: block;
   color: #191c17;
@@ -730,22 +749,18 @@ em {
   font: 10px var(--font-mono);
   margin-bottom: 7px;
 }
-.test-columns b {
-  font: 500 clamp(18px, 5cqw, 27px) var(--font-display);
-  margin-bottom: clamp(6px, 1.5cqw, 12px);
-}
 .test-bar {
-  background: #b17a55;
+  background: #945737;
   width: 75%;
-  height: 29%;
+  height: 36%;
   border-radius: 4px 4px 0 0;
 }
 .test-columns > div:nth-child(2) .test-bar {
-  height: 43%;
+  height: 52%;
   background: #69482e;
 }
 .test-columns strong {
-  font: 500 clamp(17px, 4.5cqw, 24px) var(--font-display);
+  font: 500 clamp(1.0625rem, 1.6em, 1.5rem) var(--font-display);
   margin-top: 6px;
 }
 .elo-visual .visual-caption {
@@ -767,7 +782,7 @@ em {
 .window-dots {
   display: flex;
   gap: 5px;
-  padding: clamp(8px, 2.1cqw, 13px);
+  padding: clamp(8px, 0.75em, 13px);
   border-bottom: 1px solid #373542;
   align-items: center;
 }
@@ -791,9 +806,9 @@ em {
   margin-left: auto;
 }
 .code-window code {
-  font: clamp(8px, 2.8cqw, 15px) / 1.6 var(--font-mono);
+  font: 1em / 1.6 var(--font-mono);
   display: block;
-  padding: clamp(10px, 2.3cqw, 16px);
+  padding: clamp(10px, 0.85em, 16px);
   white-space: nowrap;
 }
 .code-purple {
@@ -809,7 +824,7 @@ em {
   color: #dfb395;
 }
 .code-comment {
-  color: #8b8499;
+  color: #a8a2b5;
 }
 .solvps-visual .visual-caption:last-child {
   font-family: var(--font-sans);
@@ -875,7 +890,7 @@ em {
 .about-intro p {
   font-size: 14px;
   line-height: 2;
-  color: #73726c;
+  color: var(--muted);
   letter-spacing: -0.025em;
   word-break: keep-all;
   margin-top: 18px;
@@ -1082,7 +1097,7 @@ em {
   border-top: 1px solid #c6cad1;
   padding-top: 25px;
   font: 10px var(--font-mono);
-  color: #737680;
+  color: var(--muted);
 }
 .footer-bottom > span:nth-child(2) {
   font: 11px var(--font-sans);
@@ -1352,8 +1367,11 @@ em {
   }
 }
 @media (max-width: 760px) {
+  .legacy-visual {
+    font-size: clamp(0.5rem, 2.45vw, 0.9375rem);
+  }
   .legacy-visual .visual-caption {
-    font-size: clamp(7px, 1.8cqw, 9px);
+    font-size: clamp(0.5rem, 0.75em, 0.625rem);
     line-height: 1.4;
     bottom: 10px;
     left: 18px;

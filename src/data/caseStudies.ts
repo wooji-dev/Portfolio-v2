@@ -12,14 +12,14 @@ export interface CaseStudy {
 }
 
 const solmateDemos: Demo[] = [
-  { id: 'trading', title: '모의투자', duration: '4:27', caption: '팀이 구현한 시세 조회와 주문, 매매일지 흐름입니다. 주문 처리와 SharedWorker는 공동 구현했습니다.' },
-  { id: 'login', title: '로그인과 로그아웃', duration: '0:16', caption: '본인이 담당한 인증 API와 화면의 이용 흐름입니다.' },
-  { id: 'signup', title: '회원가입', duration: '0:43', caption: '서비스 이용을 시작하는 회원가입 화면입니다.' },
-  { id: 'account', title: '내 계좌와 프로필', duration: '1:05', caption: '팀이 구현한 계좌와 프로필 기능을 확인하는 영상입니다.' },
-  { id: 'mentoring', title: '멘토와 멘티', duration: '1:48', caption: '투자 기록에 피드백을 연결하는 팀 서비스의 멘토링 기능입니다.' },
-  { id: 'members', title: '유저 목록', duration: '1:03', caption: '팀 서비스에서 다른 참여자의 정보를 확인하는 화면입니다.' },
-  { id: 'notifications', title: '알림', duration: '0:57', caption: '팀 서비스의 알림 확인 흐름입니다.' },
-  { id: 'onboarding', title: '서비스 이용 안내', duration: '1:28', caption: '처음 방문한 사용자가 화면의 기능을 익히는 안내 흐름입니다.' },
+  { id: 'trading', title: '모의투자', duration: '4:27', caption: '시세 목록에서 종목을 고르면 가격 차트와 호가가 나타납니다. 주문 창에서 가격과 수량, 매매 이유를 입력하고 체결 내역을 매매일지에서 확인합니다. 주문 처리와 SharedWorker는 팀원과 함께 구현했습니다.' },
+  { id: 'login', title: '로그인과 로그아웃', duration: '0:16', caption: '이메일과 비밀번호를 입력해 로그인하면 계좌 요약이 있는 홈으로 이동합니다. 로그아웃을 선택하면 확인 창이 열립니다. 이 화면에서 사용하는 인증 API를 개발했습니다.' },
+  { id: 'signup', title: '회원가입', duration: '0:43', caption: '이메일과 닉네임의 중복 여부를 확인하고 비밀번호를 입력합니다. 가입을 마치면 로그인 화면으로 이동합니다.' },
+  { id: 'account', title: '내 계좌와 프로필', duration: '1:05', caption: '계좌 화면에서 자산 비중과 보유 종목을 확인합니다. 프로필로 이동하면 매매일지를 읽거나 편집 창에서 닉네임을 바꿀 수 있습니다.' },
+  { id: 'mentoring', title: '멘토와 멘티', duration: '1:48', caption: '멘토의 포트폴리오에서 보유 종목과 비중을 확인합니다. 매매일지에서 거래 이유를 읽고 댓글로 의견을 주고받습니다.' },
+  { id: 'members', title: '유저 목록', duration: '1:03', caption: '유저 목록에서 이름으로 참여자를 검색합니다. 검색 결과에서 프로필을 열고 포트폴리오와 매매일지 탭을 차례로 확인합니다.' },
+  { id: 'notifications', title: '알림', duration: '0:57', caption: '왼쪽 메뉴에서 알림을 열면 최근 알림이 표시됩니다. 유형별 탭을 선택하면 해당하는 알림만 목록에 남습니다.' },
+  { id: 'onboarding', title: '서비스 이용 안내', duration: '1:28', caption: '처음 방문하면 계좌 요약 영역이 강조되고 안내 문구가 나타납니다. 이어서 서비스 이용 안내와 종목 목록을 확인하고 주문 창을 엽니다.' },
 ].map((v) => ({ ...v, src: `shots/solmate-${v.id}.mp4`, poster: `shots/solmate-${v.id}.jpg`, width: 1440, height: 836 }));
 
 export const caseStudies: CaseStudy[] = [
@@ -106,10 +106,10 @@ export const caseStudies: CaseStudy[] = [
     verification: '개인 담당 범위는 프론트엔드와 사용자 및 거래 인증입니다. 시연 화면의 금액과 수익률은 예시 값입니다.',
     links: [{ label: '팀 GitHub', href: 'https://github.com/PocketStock-PDA' }],
     demos: [
-      { id: 'home', title: '홈과 잔돈 적립', caption: '잔돈과 포인트를 모아 자산을 확인하는 화면입니다.', src: 'shots/pocketstock-1.mp4', webm: 'shots/pocketstock-1.webm', poster: 'shots/pocketstock-1.jpg', duration: '0:09', width: 540, height: 1174 },
-      { id: 'trading', title: '소수점 투자', caption: '소수점 주문과 조각 모으기 화면입니다.', src: 'shots/pocketstock-2.mp4', webm: 'shots/pocketstock-2.webm', poster: 'shots/pocketstock-2.jpg', duration: '0:14', width: 540, height: 1174 },
-      { id: 'portfolio', title: '보유 자산', caption: '투자 현황과 모은 조각을 확인하는 화면입니다.', src: 'shots/pocketstock-3.mp4', webm: 'shots/pocketstock-3.webm', poster: 'shots/pocketstock-3.jpg', duration: '0:12', width: 540, height: 1174 },
-      { id: 'rebalancing', title: '리밸런싱', caption: '만기 자금의 배분 비율과 매수할 배당주를 정하고, 배당 재투자와 예금 재예치를 설정하는 흐름입니다.', src: 'shots/pocketstock-4.mp4', poster: 'shots/pocketstock-4.jpg', duration: '0:50', width: 540, height: 1174 },
+      { id: 'home', title: '홈과 잔돈 적립', caption: '홈에서 잔돈과 포인트를 확인하고 모으기 버튼을 오른쪽으로 밀면 수집 완료 메시지가 나타납니다. 잔돈이 CMA 계좌 잔액에 반영되고 수집 가능한 금액은 0으로 바뀝니다.', src: 'shots/pocketstock-1.mp4', webm: 'shots/pocketstock-1.webm', poster: 'shots/pocketstock-1.jpg', duration: '0:09', width: 540, height: 1174 },
+      { id: 'trading', title: '소수점 투자', caption: '원하는 만큼 퍼즐 조각을 선택하면 주문 금액이 표시됩니다. 구매를 누르면 소수점 주문 접수 알림이 뜨고, 조각을 모은 만큼 퍼즐이 채워집니다.', src: 'shots/pocketstock-2.mp4', webm: 'shots/pocketstock-2.webm', poster: 'shots/pocketstock-2.jpg', duration: '0:14', width: 540, height: 1174 },
+      { id: 'portfolio', title: '보유 자산', caption: '보유 종목의 퍼즐에서 온주 전환을 선택합니다. 조각이 합쳐져 종목 로고가 나타나고, 전환을 확인하면 보유 수량과 남은 조각 수가 표시됩니다.', src: 'shots/pocketstock-3.mp4', webm: 'shots/pocketstock-3.webm', poster: 'shots/pocketstock-3.jpg', duration: '0:12', width: 540, height: 1174 },
+      { id: 'rebalancing', title: '리밸런싱', caption: '만기 자금을 예금과 배당주에 나눠 배분합니다. 매수할 종목과 금액을 정한 뒤 배당금 재투자와 예금 재예치 방법을 선택합니다.', src: 'shots/pocketstock-4.mp4', poster: 'shots/pocketstock-4.jpg', duration: '0:50', width: 540, height: 1174 },
     ],
   },
   {

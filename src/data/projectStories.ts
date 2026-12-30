@@ -1,3 +1,6 @@
+import { englishStories } from './englishStories';
+import { translateDemos } from './englishMedia';
+import type { Language } from '../hooks/useLanguage';
 import { caseStudies as sourceProjects } from './caseStudies';
 import { projects as originalProjects } from './projects';
 import { coreStories } from './detailedCore';
@@ -15,3 +18,11 @@ export const caseStudies: CaseStudy[] = order.map((id) => {
   if (!project || !revised) throw new Error(`Missing project content: ${id}`);
   return { ...project, ...revised };
 });
+
+export function getStory(id: string, language: Language): CaseStudy {
+  const original = caseStudies.find((story) => story.id === id);
+  if (!original) throw new Error(`Unknown project: ${id}`);
+  const translation = englishStories[id];
+  if (language === 'ko' || !translation) return original;
+  return { ...original, ...translation, demos: translateDemos(id, original.demos) };
+}

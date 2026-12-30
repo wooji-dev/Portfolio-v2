@@ -1,10 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { projects } from "./data/projects";
 import { profile } from "./data/profile";
-import { caseStudies } from "./data/projectStories";
+import {
+  LanguageSwitch,
+  type LanguageProps,
+} from "./components/LanguageSwitch";
+import { useLanguage } from "./hooks/useLanguage";
+import { stackGroups, journey } from "./data/home";
+import { galleries } from "./data/englishMedia";
+import { getStory } from "./data/projectStories";
 import { DetailedCaseBody, ProjectDemos } from "./components/DetailedCaseBody";
 import { useHeroInteraction } from "./hooks/useHeroInteraction";
 import type { Project } from "./types";
+
+const imageDescriptions: Record<string, string> = {
+  "imgs/aiops-dify-1.png":
+    "오류 사전에 없는 로그를 분류하고 운영자 검토에 필요한 정보를 만드는 Dify 처리 순서",
+  "imgs/aiops-dify-2.png":
+    "최근 로그에서 반복 오류와 급증 패턴을 분석하는 Dify 처리 순서",
+  "imgs/solmate-mobile.png":
+    "체결된 모의투자 주문과 매매 이유를 함께 보여 주는 모바일 매매일지",
+  "imgs/shared-worker-connection.svg":
+    "여러 브라우저 탭이 SharedWorker를 통해 하나의 시세 연결을 공유하고 종목별로 시세를 전달받는 구조",
+};
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 const filters = [
@@ -19,32 +37,9 @@ const categoryLabels: Record<string, string> = {
   "AI & Automation": "AI와 자동화",
   "Web & Data": "웹과 데이터",
 };
-const stackGroups = [
-  {
-    title: "Java, Spring Boot, Redis",
-    number: "01",
-    description:
-      "신한투자증권에서 운영 로그 분석 API를 개발했습니다. 모의투자 서비스에서는 팀원들과 주문 처리와 잔고 관리 기능을 구현했습니다. 소수점 투자 서비스에서는 계좌 비밀번호를 검증하고 인증 상태를 Redis에 저장하는 API를 만들었습니다.",
-  },
-  {
-    title: "JavaScript, TypeScript, React, Next.js",
-    number: "02",
-    description:
-      "에코마케팅에서 쇼핑몰 방문자에게 서로 다른 화면을 보여 주고 구매 기록을 비교하는 A/B 테스트 기능을 개발했습니다. 소수점 투자 서비스에서는 주문 접수와 체결을 구분해 잔고와 주문 내역을 갱신했습니다.",
-  },
-  {
-    title: "MCP, Claude API, Dify",
-    number: "03",
-    description:
-      "Figma MCP로 시안의 문구와 스타일을 추출했습니다. 알고리즘 학습 서비스에서는 Claude API로 풀이 이력을 분석했고, AIOps에서는 Dify로 오류 원인과 조치 방법을 정리했습니다.",
-  },
-  {
-    title: "AWS, GitHub Actions, CodeDeploy, PM2",
-    number: "04",
-    description:
-      "solvPS에서 팀원들과 배포 스크립트를 수정해 인증 설정 파일의 백업과 복원을 자동화했습니다. 저는 재배포 후 직접 로그인해 오류가 해결됐는지 확인했습니다.",
-  },
-];
+function category(value: string | undefined, en: boolean) {
+  return en ? value : categoryLabels[value ?? ""];
+}
 
 function Arrow({
   diagonal = false,
@@ -73,7 +68,7 @@ function Arrow({
   );
 }
 
-function ProjectVisual({ project }: { project: Project }) {
+function ProjectVisual({ project, en }: { project: Project; en: boolean }) {
   if (project.id === "pocketstock")
     return (
       <div className="project-visual pocket-visual" aria-hidden="true">
@@ -132,9 +127,9 @@ function ProjectVisual({ project }: { project: Project }) {
           <span className="code-mark">&lt;/&gt;</span>
         </div>
         <div className="mcp-legend">
-          <span>DESIGN</span>
-          <span>7 TOOLS</span>
-          <span>CODE</span>
+          <span lang="en">DESIGN</span>
+          <span lang="en">7 TOOLS</span>
+          <span lang="en">CODE</span>
         </div>
         <span className="visual-caption">
           FIGMA REST API × MODEL CONTEXT PROTOCOL
@@ -149,20 +144,20 @@ function ProjectVisual({ project }: { project: Project }) {
       >
         <div className="test-columns">
           <div>
-            <span>CONTROL</span>
-            <b>A</b>
+            <span>{en ? "BEFORE" : "개선 전"}</span>
             <div className="test-bar" />
             <strong>2.7%</strong>
           </div>
           <div>
-            <span>VARIANT</span>
-            <b>B</b>
+            <span>{en ? "AFTER" : "개선 후"}</span>
             <div className="test-bar" />
             <strong>3.9%</strong>
           </div>
         </div>
         <span className="visual-caption">
-          고객 데이터 기반 개선 과정의 전환율
+          {en
+            ? "Purchase conversion during store improvements"
+            : "고객 데이터 기반 개선 과정의 전환율"}
         </span>
       </div>
     );
@@ -196,7 +191,9 @@ function ProjectVisual({ project }: { project: Project }) {
           </code>
         </div>
         <span className="visual-caption">
-          학습 분석 흐름을 표현한 개념 코드
+          {en
+            ? "Illustration of the study analysis workflow"
+            : "학습 분석 흐름을 표현한 개념 코드"}
         </span>
       </div>
     );
@@ -212,21 +209,34 @@ function CaseStudy({
   project,
   onClose,
   motion,
-}: {
+  language,
+  choose,
+}: LanguageProps & {
   project: Project | undefined;
   onClose: () => void;
   motion: boolean;
 }) {
+  const en = language === "en";
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!project || !element) return;
+    const trigger = document.activeElement;
     element.showModal();
+    element
+      .querySelector<HTMLButtonElement>(".close-button")
+      ?.focus({ preventScroll: true });
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       element.close();
       document.body.style.overflow = previous;
+      if (
+        trigger instanceof HTMLElement &&
+        trigger !== document.body &&
+        trigger.isConnected
+      )
+        trigger.focus({ preventScroll: true });
     };
   }, [project]);
   useEffect(() => {
@@ -236,23 +246,25 @@ function CaseStudy({
         .forEach((video) => video.pause());
   }, [motion, project]);
   if (!project) return null;
-  const story = caseStudies.find((item) => item.id === project.id)!;
-  const imageSlots = project.slots.filter((slot) => !slot.video);
-  const showUsageMetadata =
-    story.status !== "교육 팀 프로젝트" &&
-    project.id !== "mcp" &&
-    project.id !== "aiops";
+  const story = getStory(project.id, language);
+  const imageSlots = project.slots
+    .filter((slot) => !slot.video)
+    .map((slot, i) => {
+      if (en) return { ...slot, ...galleries[project.id]?.[i] };
+      return { ...slot, alt: slot.alt || imageDescriptions[slot.src ?? ""] };
+    });
+  const showUsageMetadata = Boolean(story.users);
   const metadata = [
-    { label: "개발 기간", value: story.period },
-    { label: "팀 구성", value: story.team },
-    { label: "본인 역할", value: story.role },
-    { label: "사용 대상", value: story.audience },
-    { label: "수행 환경", value: story.status },
-    { label: "주요 기술", value: story.tags.join(", ") },
+    { label: en ? "Dates" : "개발 기간", value: story.period },
+    { label: en ? "Team" : "팀 구성", value: story.team },
+    { label: en ? "My role" : "본인 역할", value: story.role },
+    { label: en ? "Audience" : "사용 대상", value: story.audience },
+    { label: en ? "Context" : "수행 환경", value: story.status },
+    { label: en ? "Technology" : "주요 기술", value: story.tags.join(", ") },
     ...(showUsageMetadata
       ? [
-          { label: "운영 기간과 상태", value: story.operation },
-          { label: "이용 규모", value: story.users },
+          { label: en ? "Launch" : "운영 기간과 상태", value: story.operation },
+          { label: en ? "Scale" : "이용 규모", value: story.users },
         ]
       : []),
   ];
@@ -261,30 +273,32 @@ function CaseStudy({
       ref={dialog}
       className="case-dialog"
       aria-labelledby="case-title"
-      onCancel={onClose}
-      onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === dialog.current) onClose();
       }}
     >
       <div className="case-shell">
         <div className="case-toolbar">
-          <span className="eyebrow">프로젝트 상세 / {project.year}</span>
+          <span className="eyebrow">
+            {en ? "Project details" : "프로젝트 상세"} / {project.year}
+          </span>
+          <LanguageSwitch language={language} choose={choose} />
           <button
             type="button"
             className="close-button"
             onClick={onClose}
-            autoFocus
-            aria-label="프로젝트 상세 닫기"
+            aria-label={en ? "Close project details" : "닫기, 프로젝트 상세"}
           >
-            <span>닫기</span>
+            <span>{en ? "Close" : "닫기"}</span>
             <span aria-hidden="true">×</span>
           </button>
         </div>
         <header className="case-header">
-          <span className="eyebrow">
-            {categoryLabels[project.category ?? ""]}
-          </span>
+          <span className="eyebrow">{category(project.category, en)}</span>
           <h2 id="case-title">{project.eyebrow}</h2>
           <p>{story.summary}</p>
           <span className="case-highlight">{story.result}</span>
@@ -303,7 +317,7 @@ function CaseStudy({
           >
             {imageSlots.map((slot) => (
               <figure
-                key={slot.title}
+                key={slot.src}
                 className={`${slot.kind === "phone" ? "media-phone" : ""} ${slot.span === "full" ? "gallery-full" : ""}`}
               >
                 {slot.src && (
@@ -320,10 +334,10 @@ function CaseStudy({
             ))}
           </div>
         )}
-        <ProjectDemos key={project.id} project={story} />
-        <DetailedCaseBody project={story} />
+        <ProjectDemos key={`demos-${project.id}`} project={story} en={en} />
+        <DetailedCaseBody key={`body-${project.id}`} project={story} en={en} />
         <div className="case-bottom">
-          <h3>배운 점</h3>
+          <h3>{en ? "What I learned" : "배운 점"}</h3>
           <p>{story.learning}</p>
         </div>
       </div>
@@ -332,6 +346,9 @@ function CaseStudy({
 }
 
 export default function App() {
+  const { language, choose } = useLanguage();
+  const en = language === "en";
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
   const [activeId, setActiveId] = useState<string>();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -346,7 +363,10 @@ export default function App() {
       project.id !== "paytrace" &&
       (filter === "All work" || project.category === filter),
   );
-  const showPayTrace = filter === "All work" || filter === "Finance";
+  const archiveProject = projects.find(({ id }) => id === "paytrace");
+  const showPayTrace =
+    archiveProject &&
+    (filter === "All work" || filter === archiveProject.category);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -416,8 +436,8 @@ export default function App() {
     };
   }, [filter, motion]);
 
-  function openProject(project: Project | undefined) {
-    if (!project) return;
+  function openProject(project: Project, trigger: HTMLButtonElement) {
+    trigger.focus({ preventScroll: true });
     setActiveId(project.id);
     window.location.hash = project.id;
   }
@@ -426,22 +446,62 @@ export default function App() {
     if (projects.some((project) => `#${project.id}` === window.location.hash))
       window.history.replaceState(null, "", "#work");
   }
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const dismiss = () => setMenuOpen(false);
+    function dismissOutside(event: Event) {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest("#mobile-menu, .site-header")
+      )
+        dismiss();
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        dismiss();
+        menuButton.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    desktop.addEventListener("change", dismiss);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      desktop.removeEventListener("change", dismiss);
+    };
+  }, [menuOpen]);
   const navLinks = [
-    ["experience", "Experience"],
-    ["work", "Projects"],
-    ["about", "About"],
-    ["contact", "Contact"],
+    ["experience", en ? "Experience" : "경력과 교육"],
+    ["work", en ? "Projects" : "프로젝트"],
+    ["about", en ? "About" : "소개"],
+    ["contact", en ? "Contact" : "연락처"],
   ];
   return (
     <>
-      <a href="#work" className="skip-link">
-        프로젝트로 건너뛰기
+      <a href="#main" className="skip-link">
+        {en ? "Skip to main content" : "본문으로 건너뛰기"}
       </a>
       <header className="site-header">
-        <a href="#top" className="wordmark" aria-label="우정인 포트폴리오 홈">
+        <a
+          href="#top"
+          className="wordmark"
+          onClick={() => setMenuOpen(false)}
+          aria-label={
+            en
+              ? "wooji. Jungin Woo’s portfolio home"
+              : "wooji. 우정인 포트폴리오 홈"
+          }
+        >
           wooji<span>.</span>
         </a>
-        <nav className="desktop-nav" aria-label="Main navigation">
+        <nav
+          className="desktop-nav"
+          aria-label={en ? "Main navigation" : "주요 메뉴"}
+        >
           {navLinks.map(([id, label]) => (
             <a
               key={id}
@@ -452,65 +512,87 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <LanguageSwitch
+          language={language}
+          choose={choose}
+          onOpen={() => setMenuOpen(false)}
+        />
         <button
+          ref={menuButton}
           type="button"
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-controls={menuOpen ? "mobile-menu" : undefined}
         >
-          {menuOpen ? "Close −" : "Menu +"}
+          {menuOpen ? (en ? "Close" : "닫기") : en ? "Menu" : "메뉴"}{" "}
+          <span aria-hidden="true">{menuOpen ? "−" : "+"}</span>
         </button>
       </header>
       {menuOpen && (
         <nav
           id="mobile-menu"
           className="mobile-nav"
-          aria-label="Mobile navigation"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setMenuOpen(false);
-          }}
+          aria-label={en ? "Mobile navigation" : "모바일 메뉴"}
         >
           {navLinks.map(([id, label]) => (
-            <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={activeSection === id ? "location" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
               {label}
               <Arrow diagonal />
             </a>
           ))}
         </nav>
       )}
-      <main>
-        <section className="hero" id="top" ref={heroRef}>
+      <main id="main" tabIndex={-1}>
+        <section className="hero" id="top" tabIndex={-1} ref={heroRef}>
           <div className="hero-topline">
             <span>
-              우정인 <span className="muted">/</span> 풀스택 개발자
+              {en ? "Jungin Woo" : "우정인"} <span className="muted">/</span>{" "}
+              {en ? "Full-stack Developer" : "풀스택 개발자"}
             </span>
             <span>2026</span>
           </div>
           <div className="hero-main">
-            <h1 className="hero-title-korean">
+            <h1 className="hero-title">
               <span className="hero-line">
-                <span>사용자 행동을 분석하고,</span>
+                <span>
+                  {en ? "I analyze user behavior" : "사용자 행동을 분석하고,"}
+                </span>
               </span>
               <span className="hero-line hero-line-accent">
-                <span>화면부터 서버까지</span>
+                <span>{en ? "and build web apps" : "화면부터 서버까지"}</span>
               </span>
               <span className="hero-line">
-                <span>개발합니다.</span>
+                <span>
+                  {en ? "from front end to back end." : "개발합니다."}
+                </span>
               </span>
             </h1>
           </div>
           <div className="hero-intro">
             <p>
-              쇼핑몰과 금융 서비스를 개발한
-              <br />
-              풀스택 개발자 <strong>우정인</strong>
-              입니다.
+              {en ? (
+                <>
+                  I’m <strong>Jungin Woo</strong>, a full-stack developer.
+                  <br />
+                  I’ve built online stores and financial apps.
+                </>
+              ) : (
+                <>
+                  쇼핑몰과 금융 서비스를 개발한
+                  <br />
+                  풀스택 개발자 <strong>우정인</strong>입니다.
+                </>
+              )}
             </p>
             <div className="hero-actions">
               <a href="#work" className="pill-button primary-button">
-                프로젝트 보기
+                {en ? "View projects" : "프로젝트 보기"}
               </a>
               <a
                 href={profile.github}
@@ -518,91 +600,76 @@ export default function App() {
                 target="_blank"
                 rel="noreferrer"
               >
-                GitHub 보기
+                {en ? "View GitHub" : "GitHub 보기"}
+                <span className="sr-only">
+                  {en ? " (opens in a new tab)" : " (새 탭에서 열림)"}
+                </span>
               </a>
             </div>
           </div>
           <div className="hero-bottom">
-            <span>화면 개발 / 서버 개발 / AI와 자동화</span>
+            <span>
+              {en
+                ? "Front end / Back end / AI & automation"
+                : "화면 개발 / 서버 개발 / AI와 자동화"}
+            </span>
             <button
               type="button"
               className="motion-toggle"
               onClick={() => setMotion(!motion)}
               aria-pressed={motion}
-              aria-label={motion ? "모션 끄기" : "모션 켜기"}
             >
-              <span className="motion-indicator" aria-hidden="true" /> 모션{" "}
-              {motion ? "켜짐" : "꺼짐"}
+              <span className="motion-indicator" aria-hidden="true" />{" "}
+              {en ? "Motion" : "모션"}{" "}
+              <span aria-hidden="true">
+                {motion ? (en ? "on" : "켜짐") : en ? "off" : "꺼짐"}
+              </span>
             </button>
           </div>
         </section>
-        <section className="journey-section section-pad" id="experience">
+        <section
+          className="journey-section section-pad"
+          id="experience"
+          tabIndex={-1}
+        >
           <div className="section-heading" data-reveal>
             <div>
-              <span className="eyebrow">01 / 걸어온 길</span>
-              <h2>경력과 교육</h2>
+              <span className="eyebrow">
+                {en ? "01 / Background" : "01 / 걸어온 길"}
+              </span>
+              <h2>{en ? "Experience and education" : "경력과 교육"}</h2>
             </div>
             <p>
-              쇼핑몰 화면 개발부터
-              <br />
-              금융 서비스의 거래 처리까지
+              {en ? (
+                <>
+                  From online stores to
+                  <br />
+                  financial transactions
+                </>
+              ) : (
+                <>
+                  쇼핑몰 화면 개발부터
+                  <br />
+                  금융 서비스의 거래 처리까지
+                </>
+              )}
             </p>
           </div>
           <div className="journey-content">
             <div className="journey-list">
-              {[
-                {
-                  date: "2026.07 ~ 2026.09",
-                  company: "신한투자증권",
-                  role: "ICT기획운영부 인턴",
-                  description:
-                    "운영 로그 분석 도구 AIOps 설계 및 개발, 시나리오 10종 검증",
-                  tag: "경력",
-                },
-                {
-                  date: "2025.12 ~ 2026.07",
-                  company: "프로디지털아카데미 7기",
-                  role: "신한투자증권 / 970시간 수료",
-                  description:
-                    "우수 수료생 선정, 소수점 투자 서비스 Pocket Stock으로 팀 최우수상 수상",
-                  tag: "교육",
-                },
-                {
-                  date: "2024.05 ~ 2025.12",
-                  company: "에코마케팅",
-                  role: "마케팅테크팀 프론트엔드 개발",
-                  description:
-                    "자사몰과 A/B 테스트 플랫폼 개발, Figma MCP로 퍼블리싱 자동화",
-                  tag: "경력",
-                },
-                {
-                  date: "2023.10 ~ 2024.03",
-                  company: "그린컴퓨터아카데미",
-                  role: "UI/UX 반응형 웹디자인 및 웹퍼블리셔 / 760시간 수료",
-                  description:
-                    "웹 표준과 반응형 UI, JavaScript 및 프론트엔드 프로젝트 학습.",
-                  tag: "교육",
-                },
-                {
-                  date: "2021.03 ~ 2023.06",
-                  company: "대한민국 육군",
-                  role: "공보정훈 / 홍보문화장교, 중위 만기전역",
-                  description:
-                    "장병 교육과 군 행사 기획 및 운영, 홍보 업무 담당. 군 인트라넷 UI 개선 공모전 참여.",
-                  tag: "경력",
-                },
-                {
-                  date: "2017.03 ~ 2021.02",
-                  company: "경희대학교",
-                  role: "글로벌커뮤니케이션학부 학사",
-                  description: "GPA 4.02 / 4.5",
-                  tag: "교육",
-                },
-              ].map((item) => (
-                <article key={item.company} className="journey-row" data-reveal>
+              {journey.map(({ date, tag, [language]: item }) => (
+                <article key={date} className="journey-row" data-reveal>
                   <div className="journey-date">
-                    {item.date}
-                    <span>{item.tag}</span>
+                    {date}
+                    <span>
+                      {tag === "work"
+                        ? en
+                          ? "Work"
+                          : "경력"
+                        : en
+                          ? "Education"
+                          : "교육"}
+                    </span>
                   </div>
                   <div>
                     <h3>{item.company}</h3>
@@ -613,40 +680,53 @@ export default function App() {
               ))}
             </div>
             <div className="credentials" data-reveal>
-              <span className="eyebrow">보유 자격</span>
+              <span className="eyebrow">
+                {en ? "Credentials" : "보유 자격"}
+              </span>
               <div>
                 <span>
-                  SQLD <small>2026.12.04</small>
+                  {en ? "Structured Query Language Developer (SQLD)" : "SQLD"}{" "}
+                  <small>2026.12.04</small>
                 </span>
                 <span>
-                  정보처리기사 <small>2026.09.11</small>
+                  {en ? "Engineer Information Processing" : "정보처리기사"}{" "}
+                  <small>2026.09.11</small>
+                </span>
+                <span lang="en">
+                  AWS Certified Solutions Architect - Associate{" "}
+                  <small>2026.02.12</small>
                 </span>
                 <span>
-                  AWS Solutions Architect Associate <small>2026.02.12</small>
+                  {en ? "Craftsman Web Design" : "웹디자인기능사"}{" "}
+                  <small>2024.04.09</small>
                 </span>
                 <span>
-                  웹디자인기능사 <small>2024.04.09</small>
-                </span>
-                <span>
-                  OPIc IH <small>2025.03.12</small>
+                  {en ? "OPIc Intermediate High" : "OPIc IH"}{" "}
+                  <small>2025.03.12</small>
                 </span>
               </div>
             </div>
           </div>
         </section>
-        <section className="work-section section-pad" id="work">
+        <section className="work-section section-pad" id="work" tabIndex={-1}>
           <div className="section-heading" data-reveal>
             <div>
-              <span className="eyebrow">02 / 개발 경험</span>
-              <h2>프로젝트</h2>
+              <span className="eyebrow">
+                {en ? "02 / Selected work" : "02 / 개발 경험"}
+              </span>
+              <h2>{en ? "Projects" : "프로젝트"}</h2>
             </div>
-            <p>프로젝트별로 맡은 역할과 문제를 해결한 과정을 정리했습니다.</p>
+            <p>
+              {en
+                ? "My role in each project and how I worked through technical problems."
+                : "프로젝트별로 맡은 역할과 문제를 해결한 과정을 정리했습니다."}
+            </p>
           </div>
           <div className="work-controls">
             <div
               className="filter-list"
               role="group"
-              aria-label="프로젝트 분야"
+              aria-label={en ? "Project category" : "프로젝트 분야"}
             >
               {filters.map((item) => (
                 <button
@@ -655,8 +735,8 @@ export default function App() {
                   onClick={() => setFilter(item)}
                   aria-pressed={filter === item}
                 >
-                  {categoryLabels[item]}
-                  {item === "All work" && <sup>07</sup>}
+                  {category(item, en)}
+                  {item === "All work" && <sup aria-hidden="true">07</sup>}
                 </button>
               ))}
             </div>
@@ -665,48 +745,60 @@ export default function App() {
                 2,
                 "0",
               )}{" "}
-              개 프로젝트
+              {en ? "projects" : "개 프로젝트"}
             </span>
           </div>
           <div className="project-grid">
             {visibleProjects.map((project) => (
               <article key={project.id} className="project-card" data-reveal>
-                <button
-                  type="button"
-                  className="project-card-button"
-                  onClick={() => openProject(project)}
-                  aria-label={`${project.eyebrow} 프로젝트 상세 보기`}
-                >
-                  <div className="project-image-wrap">
-                    <ProjectVisual project={project} />
-                    <span className="card-view">
-                      <Arrow diagonal />
+                <div className="project-image-wrap">
+                  <ProjectVisual project={project} en={en} />
+                  <span className="card-view">
+                    <Arrow diagonal />
+                  </span>
+                  <span
+                    className={`card-category ${project.id === "solvps" ? "is-light" : ""}`}
+                  >
+                    {category(project.category, en)}
+                  </span>
+                </div>
+                <div className="project-title-row">
+                  <h3>
+                    <span className="project-index">
+                      {String(projects.indexOf(project) + 1).padStart(2, "0")}
                     </span>
-                    <span
-                      className={`card-category ${project.id === "solvps" ? "is-light" : ""}`}
+                    <button
+                      type="button"
+                      className="project-card-button"
+                      aria-describedby={`${project.id}-overview`}
+                      aria-haspopup="dialog"
+                      onClick={(event) =>
+                        openProject(project, event.currentTarget)
+                      }
                     >
-                      {categoryLabels[project.category ?? ""]}
-                    </span>
-                  </div>
-                  <div className="project-title-row">
-                    <h3>
-                      <span className="project-index">
-                        {String(projects.indexOf(project) + 1).padStart(2, "0")}
-                      </span>
                       {project.eyebrow}
-                    </h3>
-                    <span>{project.year}</span>
-                  </div>
-                  <p className="project-desc">
-                    {caseStudies.find((item) => item.id === project.id)
-                      ?.summary ?? project.shortDescription}
-                  </p>
-                  <div className="project-tags">
-                    {project.tags?.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </button>
+                      <span className="sr-only">
+                        {en ? " project details" : " 프로젝트 상세 보기"}
+                      </span>
+                    </button>
+                  </h3>
+                  <span>{project.year}</span>
+                </div>
+                <p className="project-desc" id={`${project.id}-overview`}>
+                  {getStory(project.id, language).summary}
+                  {project.id === "elo" && (
+                    <span className="sr-only">
+                      {en
+                        ? " Purchase conversion rose from 2.7% to 3.9% during the team’s store updates."
+                        : " 팀의 쇼핑몰 화면 개선 전후 구매 전환율은 2.7%에서 3.9%로 높아졌습니다."}
+                    </span>
+                  )}
+                </p>
+                <div className="project-tags" lang="en">
+                  {project.tags?.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
               </article>
             ))}
           </div>
@@ -714,77 +806,122 @@ export default function App() {
             <button
               type="button"
               className="archive-project"
-              onClick={() => openProject(projects[6])}
+              aria-haspopup="dialog"
+              onClick={(event) =>
+                openProject(archiveProject, event.currentTarget)
+              }
             >
-              <span className="eyebrow">07 / 추가 프로젝트</span>
+              <span className="eyebrow">
+                {en ? "07 / Additional project" : "07 / 추가 프로젝트"}
+              </span>
               <strong>PayTrace</strong>
-              <span>생활 지출 기반 신용 보조지표 MVP</span>
+              <span>
+                {en
+                  ? "An expense report prototype for credit assessment"
+                  : "생활 지출 기반 신용 보조지표 MVP"}
+              </span>
               <Arrow diagonal />
             </button>
           )}
         </section>
-        <section className="about-section section-pad" id="about">
+        <section className="about-section section-pad" id="about" tabIndex={-1}>
           <div className="about-intro" data-reveal>
             <div>
-              <span className="eyebrow">03 / 나의 소개</span>
-              <h2 className="about-title">소개</h2>
+              <span className="eyebrow">
+                {en ? "03 / Profile" : "03 / 나의 소개"}
+              </span>
+              <h2 className="about-title">{en ? "About me" : "소개"}</h2>
               <span className="about-name">
-                우정인 <span>JUNGIN WOO</span>
+                {en ? (
+                  "Jungin Woo"
+                ) : (
+                  <>
+                    우정인 <span lang="en">JUNGIN WOO</span>
+                  </>
+                )}
               </span>
             </div>
             <div>
               <h3 className="about-statement">
-                쇼핑몰과 금융 서비스 개발 경험
+                {en
+                  ? "Building online stores and financial services"
+                  : "쇼핑몰과 금융 서비스 개발 경험"}
               </h3>
               <p>
-                에코마케팅에서 자사몰과 광고주 쇼핑몰 약 20곳의 화면을 개발했습니다.
-                방문자가 어떤 화면에서 상품을 장바구니에 담고 구매했는지 기록하는 기능도 만들었습니다.
+                {en ? (
+                  "At Echo Marketing, I built storefronts for about 20 online stores. I also tracked which layouts shoppers saw when adding items to their carts or completing a purchase."
+                ) : (
+                  <>
+                    에코마케팅에서 자사몰과 광고주 쇼핑몰 약 20곳의 화면을
+                    개발했습니다. 방문자가 어떤 화면에서 상품을 장바구니에 담고
+                    구매했는지 기록하는 기능도 만들었습니다.
+                  </>
+                )}
               </p>
               <p>
-                신한투자증권 프로디지털아카데미에서 팀원들과 모의투자 서비스를 만들고
-                소수점 투자 서비스의 주문 화면과 거래 인증 API를 개발했습니다.
-                이후 신한투자증권 인턴으로 운영 로그 분석 도구를 만들었습니다.
+                {en ? (
+                  "At Shinhan Securities’ Pro Digital Academy, my team built a stock trading simulator. I also built the order screen and transaction authentication API for a fractional investing app. I later developed a log analysis tool during my internship at Shinhan Securities."
+                ) : (
+                  <>
+                    신한투자증권 프로디지털아카데미에서 팀원들과 모의투자
+                    서비스를 만들고 소수점 투자 서비스의 주문 화면과 거래 인증
+                    API를 개발했습니다. 이후 신한투자증권 인턴으로 운영 로그
+                    분석 도구를 만들었습니다.
+                  </>
+                )}
               </p>
             </div>
           </div>
           <div className="stack-heading">
-            <span className="eyebrow">보유 기술</span>
-            <span>문제에 맞는 기술을 선택합니다.</span>
+            <span className="eyebrow">
+              {en ? "Technical skills" : "보유 기술"}
+            </span>
+            <span>
+              {en ? "How I use these tools" : "문제에 맞는 기술을 선택합니다."}
+            </span>
           </div>
           <div className="stack-grid stack-evidence">
             {stackGroups.map((group) => (
               <article className="stack-card" key={group.title} data-reveal>
                 <span className="stack-number">{group.number} /</span>
-                <h3>{group.title}</h3>
-                <p>{group.description}</p>
+                <h3 lang="en">{group.title}</h3>
+                <p>{group.description[language]}</p>
               </article>
             ))}
           </div>
         </section>
       </main>
-      <footer className="contact-section section-pad" id="contact">
+      <footer
+        className="contact-section section-pad"
+        id="contact"
+        tabIndex={-1}
+      >
         <div className="contact-top">
-          <span className="eyebrow">04 / 연락처</span>
+          <span className="eyebrow">{en ? "04 / Contact" : "04 / 연락처"}</span>
         </div>
-        <h2 className="contact-title">우정인</h2>
+        <h2 className="contact-title">{en ? "Jungin Woo" : "우정인"}</h2>
         <p className="contact-intro">
-          개발 경험에 관해 궁금한 점은 이메일로 연락해 주세요.
+          {en
+            ? "Email me if you’d like to discuss my work."
+            : "개발 경험에 관해 궁금한 점은 이메일로 연락해 주세요."}
         </p>
         <div className="contact-links">
           <div>
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
           </div>
         </div>
-        <div className="footer-bottom">
+        <div className="footer-bottom" lang="en">
           <span>© 2026 JUNGIN WOO</span>
         </div>
         <div className="footer-return">
           <a href="#top" className="back-top">
-            맨 위로
+            {en ? "Back to top" : "맨 위로"}
           </a>
         </div>
       </footer>
       <CaseStudy
+        language={language}
+        choose={choose}
         project={activeProject}
         onClose={closeProject}
         motion={motion}
